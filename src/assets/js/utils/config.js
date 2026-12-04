@@ -12,6 +12,7 @@ let url = pkg.user ? `${pkg.url}/${pkg.user}` : pkg.url
 
 let config = `${url}/launcher/config-launcher/config.json`;
 let news = `${url}/launcher/news-launcher/news.json`;
+let texts = `${url}/launcher/texts-launcher/texts.json`;
 
 class Config {
     GetConfig() {
@@ -23,6 +24,22 @@ class Config {
                 return reject({ error });
             })
         })
+    }
+
+    // Textes de l'interface : en cas d'absence ou d'erreur, le launcher garde ses textes par défaut.
+    getTexts() {
+        return nodeFetch(`${texts}?t=${Date.now()}`, { timeout: 5000 }).then(async res => {
+            if (res.status !== 200) return {};
+            return await res.json();
+        }).catch(error => {
+            console.warn(`[Textes] ${texts} illisible, textes par défaut utilisés :`, error?.message || error);
+            return {};
+        });
+    }
+
+    // Adresse de base des actualités, pour les images en chemin relatif (ex. "images/saison3.jpg")
+    getNewsUrl() {
+        return news;
     }
 
     async getInstanceList() {
@@ -56,7 +73,8 @@ class Config {
                                 title: item.title._text,
                                 content: item['content:encoded']._text,
                                 author: item['dc:creator']._text,
-                                publish_date: item.pubDate._text
+                                publish_date: item.pubDate._text,
+                                image: item.enclosure?._attributes?.url
                             })
                         }
                         return resolve(news);

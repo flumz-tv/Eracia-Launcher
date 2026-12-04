@@ -16,6 +16,7 @@ import logger from './utils/logger.js';
 import popup from './utils/popup.js';
 import { skin2D } from './utils/skin.js';
 import slider from './utils/slider.js';
+import { setTexts, getText, t, th, list, applyTexts, safeUrl } from './utils/texts.js';
 
 function escapeHtml(value) {
     return String(value ?? '').replace(/[&<>"']/g, (char) => ({
@@ -44,10 +45,11 @@ async function setBackground(theme) {
     } else if (fs.existsSync(`${__dirname}/assets/images/background/${theme ? 'dark' : 'light'}`)) {
         let backgrounds = fs.readdirSync(`${__dirname}/assets/images/background/${theme ? 'dark' : 'light'}`);
         let Background = backgrounds[Math.floor(Math.random() * backgrounds.length)];
-        background = `linear-gradient(#00000080, #00000080), url(./assets/images/background/${theme ? 'dark' : 'light'}/${Background})`;
+        background = `url(./assets/images/background/${theme ? 'dark' : 'light'}/${Background})`;
     }
     body.style.backgroundImage = background ? background : theme ? '#000' : '#fff';
     body.style.backgroundSize = 'cover';
+    body.style.backgroundPosition = 'center';
 }
 
 async function changePanel(id) {
@@ -71,7 +73,7 @@ async function addAccount(data) {
         <div class="profile-image" ${skin ? 'style="background-image: url(' + skin + ');"' : ''}></div>
         <div class="profile-infos">
             <div class="profile-pseudo">${escapeHtml(data.name)}</div>
-            <div class="profile-uuid">${escapeHtml(data.uuid)}</div>
+            <div class="profile-uuid">${escapeHtml(accountTypeLabel(data))}</div>
         </div>
         <div class="delete-profile" id="${data.ID}">
             <div class="icon-account-delete delete-profile-icon"></div>
@@ -86,7 +88,19 @@ async function accountSelect(data) {
 
     if (activeAccount) activeAccount.classList.toggle('account-select');
     account.classList.add('account-select');
+    let playerName = document.querySelector('.player-name');
+    let playerType = document.querySelector('.player-type');
+    if (playerName) playerName.textContent = data?.name || 'Joueur';
+    if (playerType) playerType.textContent = accountTypeLabel(data);
     if (data?.profile?.skins[0]?.base64) headplayer(data.profile.skins[0].base64);
+}
+
+function accountTypeLabel(data) {
+    let type = data?.meta?.type;
+    if (type === 'Xbox') return t('comptes.type_microsoft', 'Compte Microsoft');
+    if (type === 'AZauth') return t('comptes.type_site', 'Compte du site');
+    if (type === 'Mojang') return data?.meta?.online === false ? t('comptes.type_hors_ligne', 'Mode hors-ligne') : t('comptes.type_mojang', 'Compte Mojang');
+    return t('comptes.type_inconnu', 'Compte joueur');
 }
 
 async function headplayer(skinBase64) {
@@ -97,33 +111,44 @@ async function headplayer(skinBase64) {
 let statusInterval = null;
 
 async function setStatus(opt) {
-    let nameServerElement = document.querySelector('.server-status-name')
-    let statusServerElement = document.querySelector('.server-status-text')
-    let playersOnline = document.querySelector('.status-player-count .player-count')
+    let statusBlocks = document.querySelectorAll('.server-status');
+    let statusLabel = document.querySelector('.server-status-label');
+    let statusText = document.querySelector('.server-status-text');
+    let nameServerElement = document.querySelector('.server-status-name');
 
-    if (!opt) {
-        statusServerElement.classList.add('red')
-        statusServerElement.textContent = `Ferme - 0 ms`
-        document.querySelector('.status-player-count').classList.add('red')
-        playersOnline.textContent = '0'
-        return
-    }
+    const setPlayers = (count) => {
+        let word = count > 1 ? t('accueil.mot_joueurs', 'joueurs') : t('accueil.mot_joueur', 'joueur');
+        document.querySelectorAll('.players-some').forEach(el => {
+            el.innerHTML = th('accueil.joueurs', '**{nombre} {joueurs}** en ligne en ce moment', { nombre: count, joueurs: word });
+        });
+        document.querySelectorAll('.hero-players').forEach(el => el.classList.toggle('empty', !count));
+    };
 
-    let { ip, port, nameServer } = opt
-    nameServerElement.textContent = nameServer
+    const setOffline = () => {
+        statusBlocks.forEach(el => el.classList.add('offline'));
+        if (statusLabel) statusLabel.textContent = t('statut.hors_ligne', 'Serveur hors ligne');
+        if (statusText) statusText.textContent = t('statut.injoignable', 'Impossible de joindre le serveur');
+        setPlayers(0);
+    };
+
+    if (!opt) return setOffline();
+
+    let { ip, port, nameServer } = opt;
+    if (nameServerElement && nameServer) nameServerElement.textContent = nameServer;
     let status = new Status(ip, port);
     let statusServer = await status.getStatus().then(res => res).catch(err => err);
 
     if (!statusServer.error) {
-        statusServerElement.classList.remove('red')
-        document.querySelector('.status-player-count').classList.remove('red')
-        statusServerElement.textContent = `En ligne - ${statusServer.ms} ms`
-        playersOnline.textContent = String(statusServer.playersConnect)
+        statusBlocks.forEach(el => el.classList.remove('offline'));
+        if (statusLabel) statusLabel.textContent = t('statut.en_ligne', 'Serveur en ligne');
+        if (statusText) statusText.textContent = t('statut.details', '{ms} ms · {nombre} / {max} joueurs', {
+            ms: statusServer.ms,
+            nombre: statusServer.playersConnect,
+            max: statusServer.playersMax ?? '?'
+        });
+        setPlayers(statusServer.playersConnect);
     } else {
-        statusServerElement.classList.add('red')
-        statusServerElement.textContent = `Ferme - 0 ms`
-        document.querySelector('.status-player-count').classList.add('red')
-        playersOnline.textContent = '0'
+        setOffline();
     }
 }
 
@@ -155,5 +180,12 @@ export {
     pkg as pkg,
     setStatus as setStatus,
     startStatusLoop,
-    stopStatusLoop
+    stopStatusLoop,
+    setTexts,
+    getText,
+    t,
+    th,
+    list,
+    applyTexts,
+    safeUrl
 }

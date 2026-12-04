@@ -10,7 +10,7 @@ import Settings from './panels/settings.js';
 const require = window.require;
 
 // import modules
-import { logger, config, changePanel, database, popup, setBackground, accountSelect, addAccount, pkg } from './utils.js';
+import { logger, config, changePanel, database, popup, setBackground, accountSelect, addAccount, pkg, setTexts, applyTexts, t } from './utils.js';
 const { AZauth, Microsoft, Mojang } = require('minecraft-java-core');
 
 // libs
@@ -25,7 +25,10 @@ class Launcher {
         this.shortcut()
         await setBackground()
         this.initFrame();
+        let textsLoading = config.getTexts();
         this.config = await config.GetConfig().then(res => res).catch(err => err);
+        setTexts(await textsLoading);
+        applyTexts(document);
         if (await this.config.error) return this.errorConnect()
         this.db = new database();
         await this.initConfigClient();
@@ -125,6 +128,7 @@ class Launcher {
             let div = document.createElement('div');
             div.classList.add('panel', panel.id)
             div.innerHTML = fs.readFileSync(`${__dirname}/panels/${panel.id}.html`, 'utf8');
+            applyTexts(div);
             panelsElem.appendChild(div);
             new panel().init(this.config);
         }
@@ -156,8 +160,8 @@ class Launcher {
                 if (account.meta.type === 'Xbox') {
                     console.log(`Account Type: ${account.meta.type} | Username: ${account.name}`);
                     popupRefresh.openPopup({
-                        title: 'Connexion',
-                        content: `Refresh account Type: ${account.meta.type} | Username: ${account.name}`,
+                        title: t('popups.connexion_titre', 'Connexion'),
+                        content: t('popups.reconnexion_compte', 'Reconnexion de {pseudo}…', { pseudo: account.name }),
                         color: 'var(--color)',
                         background: false
                     });
@@ -184,8 +188,8 @@ class Launcher {
                 } else if (account.meta.type == 'AZauth') {
                     console.log(`Account Type: ${account.meta.type} | Username: ${account.name}`);
                     popupRefresh.openPopup({
-                        title: 'Connexion',
-                        content: `Refresh account Type: ${account.meta.type} | Username: ${account.name}`,
+                        title: t('popups.connexion_titre', 'Connexion'),
+                        content: t('popups.reconnexion_compte', 'Reconnexion de {pseudo}…', { pseudo: account.name }),
                         color: 'var(--color)',
                         background: false
                     });
@@ -208,8 +212,8 @@ class Launcher {
                 } else if (account.meta.type == 'Mojang') {
                     console.log(`Account Type: ${account.meta.type} | Username: ${account.name}`);
                     popupRefresh.openPopup({
-                        title: 'Connexion',
-                        content: `Refresh account Type: ${account.meta.type} | Username: ${account.name}`,
+                        title: t('popups.connexion_titre', 'Connexion'),
+                        content: t('popups.reconnexion_compte', 'Reconnexion de {pseudo}…', { pseudo: account.name }),
                         color: 'var(--color)',
                         background: false
                     });

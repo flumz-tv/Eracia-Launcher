@@ -4,13 +4,20 @@
 @import 'panels/home.css';
 @import 'panels/settings.css';
 
+/*******************************************************************************
+ * Base                                                                        *
+ ******************************************************************************/
+
 body {
     margin: 0;
     padding: 0;
+    overflow: hidden;
     user-select: none;
     color: var(--color);
-    font-family: 'Poppins';
-    font-weight: bolder;
+    background-color: var(--background);
+    font-family: var(--font-body);
+    font-weight: 500;
+    -webkit-font-smoothing: antialiased;
 }
 
 img {
@@ -20,6 +27,16 @@ img {
 
 * {
     outline: none;
+}
+
+button,
+input {
+    font-family: inherit;
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
 }
 
 input::-webkit-outer-spin-button,
@@ -33,68 +50,82 @@ input::-webkit-inner-spin-button {
 }
 
 .content-scroll::-webkit-scrollbar {
-    width: 0;
+    width: 6px;
 }
+
+.content-scroll::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 6px;
+}
+
+.content-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/*******************************************************************************
+ * Cadre de fenêtre                                                            *
+ ******************************************************************************/
 
 .dragbar {
     position: fixed;
     top: 0px;
     left: 0px;
     width: 100%;
-    height: 26px;
+    height: 36px;
     -webkit-app-region: drag;
     z-index: 11;
 }
 
 .darwin .frame {
-    background: transparent;
     position: fixed;
-    top: 0px;
-    z-index: 11;
+    top: 12px;
+    left: 92px;
+    z-index: 12;
     -webkit-app-region: no-drag;
     display: none;
 }
 
 .other .frame {
-    background: transparent;
     position: fixed;
-    top: 0px;
-    right: 0px;
-    z-index: 11;
+    top: 6px;
+    right: 6px;
+    z-index: 12;
     -webkit-app-region: no-drag;
     display: none;
+    padding: 2px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(12px);
 }
 
 .frame.hide {
-    display: block;
+    display: flex;
+    gap: 2px;
 }
 
 .darwin .button-frame {
     position: relative;
-    display: table-cell;
     width: 20px;
-    height: 26px;
-    transition: color .2s, background-color .2s;
+    height: 14px;
 }
 
 .other .button-frame {
     position: relative;
-    display: table-cell;
-    width: 30px;
-    height: 26px;
-    transition: color .2s, background-color .2s;
-    color: black;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 28px;
+    border-radius: 9px;
+    color: var(--color);
     cursor: pointer;
+    transition: background-color .2s, color .2s;
 }
 
-.button-frame:before {
-    position: absolute;
-    top: 6px;
-    left: 8px;
-    width: 14px;
-    height: 14px;
-    font-size: 14px;
-    color: #f8f9f9;
+.other .button-frame:before {
+    font-size: 13px;
+    color: inherit;
 }
 
 .darwin-icon-minimize,
@@ -126,15 +157,198 @@ input::-webkit-inner-spin-button {
     background: #ff6047;
 }
 
-.icon-close:hover {
-    background: #e21212;
+.other .icon-close:hover {
+    background: #c42b4a;
+    color: #ffffff;
 }
 
-.icon-minimize:hover,
-.icon-restore-down:hover,
-.icon-maximize:hover {
-    background-color: #0000009d;
+.other .icon-minimize:hover,
+.other .icon-restore-down:hover,
+.other .icon-maximize:hover {
+    background-color: var(--hover);
 }
+
+/*******************************************************************************
+ * Boutons partagés                                                            *
+ ******************************************************************************/
+
+.btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 48px;
+    padding: 0 22px;
+    border: none;
+    border-radius: var(--radius-m);
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background .2s ease, transform .15s ease;
+}
+
+.btn-primary:hover {
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+}
+
+.btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 12px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-soft);
+    color: var(--color);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s ease, transform .15s ease, border-color .2s ease;
+}
+
+.btn-ghost:hover {
+    background: var(--hover);
+    border-color: var(--accent-line);
+}
+
+/*******************************************************************************
+ * Badge (saison, événement…) : couleur choisie dans texts.json                 *
+ ******************************************************************************/
+
+.chip {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    backdrop-filter: blur(8px);
+}
+
+.chip-dot {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+
+.chip-rose {
+    background: rgba(255, 111, 174, .16);
+    border-color: rgba(255, 111, 174, .55);
+    color: #ffc2dc;
+}
+
+.chip-rose .chip-dot {
+    background: var(--accent);
+}
+
+.chip-vert {
+    background: rgba(74, 222, 128, .14);
+    border-color: rgba(74, 222, 128, .5);
+    color: #a6f0c2;
+}
+
+.chip-vert .chip-dot {
+    background: var(--online);
+    box-shadow: 0 0 8px var(--online);
+    animation: chip-pulse 1.8s ease-in-out infinite;
+}
+
+.chip-or {
+    background: var(--gold-soft);
+    border-color: var(--gold-line);
+    color: var(--gold);
+}
+
+.chip-or .chip-dot {
+    background: var(--gold-dot);
+}
+
+@keyframes chip-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .35; }
+}
+
+/*******************************************************************************
+ * Barre de navigation latérale (accueil + réglages)                           *
+ ******************************************************************************/
+
+.rail {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 76px;
+    box-sizing: border-box;
+    padding: 18px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface);
+    backdrop-filter: blur(14px);
+    border-right: 1px solid var(--border);
+    z-index: 3;
+}
+
+.rail-logo {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    margin-bottom: 18px;
+    box-shadow: 0 0 0 1px var(--border-strong), 0 8px 24px var(--accent-glow);
+}
+
+.rail-spacer {
+    flex: 1;
+}
+
+.rail-btn {
+    width: 60px;
+    padding: 9px 0 7px;
+    border: none;
+    border-radius: var(--radius-m);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease;
+}
+
+.rail-btn svg {
+    width: 22px;
+    height: 22px;
+    pointer-events: none;
+}
+
+.rail-btn:hover {
+    background: var(--hover);
+    color: var(--color);
+}
+
+.rail-btn.rail-active {
+    background: var(--accent-soft);
+    color: var(--accent-text);
+}
+
+/*******************************************************************************
+ * Popup                                                                       *
+ ******************************************************************************/
 
 .popup {
     position: absolute;
@@ -145,39 +359,61 @@ input::-webkit-inner-spin-button {
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    backdrop-filter: blur(4px);
 }
 
 .popup-tab {
-    width: 40%;
-    padding: 15px;
-    background: var(--background);
-    border-radius: 15px;
+    width: min(460px, 80%);
+    box-sizing: border-box;
+    padding: 24px 26px 18px;
+    background: var(--surface-strong);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-l);
+    box-shadow: 0 24px 60px var(--shadow);
     z-index: 10;
 }
 
 .popup-title {
-    text-align: center;
-    font-size: 2rem;
-    border-bottom: solid 4px var(--color);
-    margin-bottom: 1rem;
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: .04em;
+    margin-bottom: 10px;
+}
+
+.popup-content {
+    font-size: 14.5px;
+    line-height: 1.55;
+    font-weight: 600;
+    white-space: pre-line;
 }
 
 .popup-options {
     display: none;
-    align-items: end;
-    flex-direction: column;
+    justify-content: flex-end;
+    margin-top: 18px;
 }
 
 .popup-button {
-    background: none;
-    color: var(--color);
-    border: solid 4px var(--element-color);
-    border-radius: 10px;
-    padding: 0.3rem 4rem;
-    font-size: inherit;
-    font-weight: bold;
-    margin: 15px 10px;
+    height: 42px;
+    padding: 0 26px;
+    border: none;
+    border-radius: 12px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background .2s ease;
 }
+
+.popup-button:hover {
+    background: var(--accent-hover);
+}
+
+/*******************************************************************************
+ * Panels                                                                      *
+ ******************************************************************************/
 
 .panel {
     position: absolute;
@@ -186,6 +422,7 @@ input::-webkit-inner-spin-button {
     opacity: 0;
     z-index: 0;
     pointer-events: none;
+    transition: opacity .35s ease;
 }
 
 .active {

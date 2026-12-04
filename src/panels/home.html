@@ -1,61 +1,91 @@
 <div class="container">
-    <div class="status-server">
-        <img class="server-status-icon" src="assets/images/icon.png" alt="icon">
-        <div class="server-status-infos">
-            <div class="server-status-name">Minecraft</div>
-            <div class="server-status-text">operationeel - 0 ms</div>
-        </div>
-        <div class="status-player-count">
-            <div class="player-count">0</div>
-        </div>
-    </div>
+    <div class="home-scrim" aria-hidden="true"></div>
 
-    <div class="home-bottom">
-        <div class="new-tab">
-            <div class="titre-tab-new">Actualités</div>
-            <div class="news-list content-scroll"></div>
+    <nav class="rail" aria-label="Navigation principale">
+        <img class="rail-logo" src="assets/images/icon.png" alt="Eracia">
+        <button class="rail-btn rail-active" aria-current="page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+            <span data-ui="menu.accueil">Accueil</span>
+        </button>
+        <div class="rail-spacer"></div>
+        <button class="rail-btn settings-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+            <span data-ui="menu.reglages">Réglages</span>
+        </button>
+    </nav>
+
+    <section class="home-hero">
+        <div class="chip chip-rose" data-badge="accueil.badge"><span class="chip-dot"></span><span class="chip-text">Saison 3</span></div>
+        <h1 class="hero-title" data-ui="accueil.titre">Eracia</h1>
+        <p class="hero-text" data-ui="accueil.texte">Nouvelles terres, donjons oubliés et forêts de cerisiers : votre prochaine aventure commence ici.</p>
+        <div class="hero-players server-status">
+            <span class="hero-players-dot"></span>
+            <span class="players-some"><strong>0 joueur</strong> en ligne en ce moment</span>
+            <span class="players-empty" data-ui="accueil.joueurs_aucun">Le serveur est ouvert : <strong>soyez le premier à vous connecter !</strong></span>
         </div>
-        <div class="social-tab">
-            <div class="social-list content-scroll">
-                <div data-url="https://discord.gg/suyume" class="social-block">
-                    <div class="icon-discord icon-social"></div>
-                </div>
+        <div class="hero-actions"></div>
+    </section>
 
-<!--                <div data-url="https://github.com/luuxis" class="social-block">-->
-<!--                    <div class="icon-github icon-social"></div>-->
-<!--                </div>-->
+    <aside class="new-tab" aria-label="Actualités">
+        <div class="news-head">
+            <h2 class="titre-tab-new" data-ui="actualites.titre">Actualités</h2>
+        </div>
+        <div class="news-list content-scroll"></div>
+    </aside>
 
-<!--                <div data-url="https://www.youtube.com/LuuxisHD" class="social-block">-->
-<!--                    <div class="icon-youtube icon-social"></div>-->
-<!--                </div>-->
+    <div class="instance-popup">
+        <div class="instances-tab" role="dialog" aria-label="Choisir une instance">
+            <div class="instances-head">
+                <p data-ui="instances.choisir">Choisir une instance</p>
+                <button class="close-popup" aria-label="Fermer">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                </button>
             </div>
+            <div class="instances-List"></div>
         </div>
     </div>
 
-    <div class="sidebar">
-        <div class="player-options">
+    <div class="sidebar play-dock">
+        <div class="dock-progress" aria-hidden="true"><div class="dock-progress-fill"></div></div>
+
+        <button class="player-options" title="Gérer mes comptes" data-ui-title="barre.gerer_comptes">
             <div class="player-head"></div>
-        </div>
+            <span class="player-infos">
+                <span class="player-name">Joueur</span>
+                <span class="player-type">Compte joueur</span>
+            </span>
+        </button>
+
+        <div class="dock-divider" aria-hidden="true"></div>
+
+        <button class="instance-select" aria-haspopup="dialog">
+            <img class="instance-thumb" src="assets/images/icon.png" alt="">
+            <span class="instance-infos">
+                <span class="instance-label" data-ui="instances.etiquette">Instance</span>
+                <span class="instance-name">Chargement…</span>
+            </span>
+            <svg class="instance-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
+        </button>
+
+        <div class="dock-spacer"></div>
 
         <div class="play-elements">
-            <div class="play-instance snake-box">
-                <button class="play-btn">Jouer</button>
-                <div class="instance-select icon-arrow"></div>
+            <div class="server-status dock-status">
+                <span class="dock-status-title"><span class="status-dot"></span><span class="server-status-label" data-ui="statut.connexion">Connexion au serveur…</span></span>
+                <span class="server-status-text"><span class="server-status-name">Eracia</span></span>
             </div>
             <div class="info-starting-game">
-                <div class="info-starting-game-text">Connexion...</div>
+                <span class="info-starting-game-text">Vérification</span>
+                <span class="info-starting-game-sub">Ne fermez pas le launcher</span>
                 <progress value="0" max="0" class="progress-bar"></progress>
             </div>
         </div>
 
-        <div class="settings-btn icon-settings"></div>
-    </div>
-
-    <div class="instance-popup">
-        <div class="instances-tab">
-            <div class="close-popup icon-close"></div>
-            <p>Choisissez votre instance...</p>
-            <div class="instances-List"></div>
+        <div class="play-instance">
+            <button class="play-btn">
+                <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>
+                <span class="play-label" data-ui="lancement.jouer">Jouer</span>
+            </button>
         </div>
     </div>
 </div>

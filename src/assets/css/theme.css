@@ -1,24 +1,78 @@
+/*******************************************************************************
+ * Thème Eracia — « Sakura au crépuscule »                                     *
+ * Un fond violet nuit, un rose sakura pour l'action, un doré « lanterne »     *
+ * pour la saison et les événements.                                           *
+ ******************************************************************************/
+
 .global {
-    --element-color: #b43cba;
-    --transition: all 0.5s cubic-bezier(1, 0.46, 0, 1.29);
-    --dark-color: #292929;
-    --light-color: rgb(245, 245, 245);
+    /* Accent (le nom --element-color est conservé pour la compatibilité) */
+    --element-color: #ff6fae;
+    --accent: #ff6fae;
+    --accent-hover: #ff86bc;
+    --accent-ink: #2b0718;
+    --accent-soft: rgba(255, 111, 174, 0.16);
+    --accent-line: rgba(255, 111, 174, 0.6);
+    --accent-glow: rgba(255, 111, 174, 0.35);
+
+    --gold: #ffd685;
+    --gold-dot: #ffc861;
+    --gold-soft: rgba(255, 200, 97, 0.14);
+    --gold-line: rgba(255, 200, 97, 0.42);
+
+    --online: #4ade80;
+    --online-text: #7ee2a0;
+    --offline: #ff5d73;
+
+    --font-display: 'Cinzel', 'Poppins', Georgia, serif;
+    --font-body: 'Manrope', 'Poppins', 'Segoe UI', system-ui, sans-serif;
+
+    --radius-s: 10px;
+    --radius-m: 14px;
+    --radius-l: 18px;
+    --radius-xl: 20px;
+
+    --transition: all 0.2s ease;
+    --dark-color: #120c16;
+    --light-color: #faf6fb;
+
+    /* Texte posé sur une capture d'écran (toujours sur un voile sombre) */
+    --on-image: #ffffff;
+    --on-image-muted: #e8deed;
+    --scrim: 15, 10, 19;
 }
 
 .dark {
-    --color: #F5F5F5;
-    --background: #292929;
-    --background-element: #424242;
-    --background-transparent: #2c2c2ccc;
-    --shadow: rgba(25, 25, 25, 0.7);
+    --color: #f6eef7;
+    --text-muted: #c9bdcf;
+    --text-faint: #a99cb0;
+    --accent-text: #ff9cc9;
+    --background: #0f0a13;
+    --surface: rgba(18, 12, 22, 0.84);
+    --surface-strong: rgba(22, 15, 27, 0.97);
+    --surface-soft: rgba(255, 255, 255, 0.05);
+    --border: rgba(255, 255, 255, 0.1);
+    --border-strong: rgba(255, 255, 255, 0.18);
+    --hover: rgba(255, 255, 255, 0.08);
+    --background-element: rgba(255, 255, 255, 0.06);
+    --background-transparent: rgba(18, 12, 22, 0.84);
+    --shadow: rgba(0, 0, 0, 0.5);
     --svg-color: brightness(0) saturate(100%) invert(100%) sepia(55%) saturate(23%) hue-rotate(236deg) brightness(108%) contrast(92%);
 }
 
 .light {
-    --color: #151515;
-    --background: rgb(245, 245, 245);
-    --background-element: #c2c2c2;
-    --background-transparent: rgba(204, 204, 204, 0.8);
-    --shadow: rgba(208, 208, 208, 0.7);
+    --color: #1c1320;
+    --text-muted: #5a4d60;
+    --text-faint: #6f6275;
+    --accent-text: #b3125a;
+    --background: #f6f1f7;
+    --surface: rgba(250, 246, 251, 0.9);
+    --surface-strong: rgba(252, 249, 252, 0.98);
+    --surface-soft: rgba(28, 19, 32, 0.05);
+    --border: rgba(28, 19, 32, 0.12);
+    --border-strong: rgba(28, 19, 32, 0.22);
+    --hover: rgba(28, 19, 32, 0.06);
+    --background-element: rgba(28, 19, 32, 0.06);
+    --background-transparent: rgba(250, 246, 251, 0.9);
+    --shadow: rgba(40, 20, 50, 0.25);
     --svg-color: brightness(0) saturate(100%) invert(0%) sepia(5%) saturate(1719%) hue-rotate(357deg) brightness(94%) contrast(84%);
 }

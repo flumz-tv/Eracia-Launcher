@@ -7,13 +7,23 @@ const require = window.require;
 const { AZauth, Mojang } = require('minecraft-java-core');
 const { ipcRenderer } = require('electron');
 
-import { popup, database, changePanel, accountSelect, addAccount, config, setStatus } from '../utils.js';
+import { popup, database, changePanel, accountSelect, addAccount, config, setStatus, pkg, t, list } from '../utils.js';
 
 class Login {
     static id = "login";
     async init(config) {
         this.config = config;
         this.db = new database();
+        document.querySelector('.login-version').textContent = t('connexion.version', 'Launcher v{version}', { version: pkg.version });
+
+        let tags = document.querySelector('.login-tags');
+        for (let tag of list('connexion.etiquettes', ['Survie & aventure', 'Donjons', 'Événements communautaires'])) {
+            if (typeof tag !== 'string' || !tag) continue;
+            let span = document.createElement('span');
+            span.textContent = tag;
+            tags.appendChild(span);
+        }
+        tags.style.display = tags.children.length ? '' : 'none';
 
         if (typeof this.config.online == 'boolean') {
             this.config.online ? this.getMicrosoft() : this.getCrack()
@@ -38,8 +48,8 @@ class Login {
 
         microsoftBtn.addEventListener("click", () => {
             popupLogin.openPopup({
-                title: 'Connexion',
-                content: 'Veuillez patienter...',
+                title: t('popups.connexion_titre', 'Connexion'),
+                content: t('popups.patienter', 'Veuillez patienter…'),
                 color: 'var(--color)'
             });
 
@@ -54,7 +64,7 @@ class Login {
 
             }).catch(err => {
                 popupLogin.openPopup({
-                    title: 'Erreur',
+                    title: t('popups.erreur_titre', 'Erreur'),
                     content: err,
                     options: true
                 });
@@ -74,8 +84,8 @@ class Login {
         connectOffline.addEventListener('click', async () => {
             if (emailOffline.value.length < 3) {
                 popupLogin.openPopup({
-                    title: 'Erreur',
-                    content: 'Votre pseudo doit faire au moins 3 caractères.',
+                    title: t('popups.erreur_titre', 'Erreur'),
+                    content: t('popups.pseudo_trop_court', 'Votre pseudo doit faire au moins 3 caractères.'),
                     options: true
                 });
                 return;
@@ -83,8 +93,8 @@ class Login {
 
             if (emailOffline.value.match(/ /g)) {
                 popupLogin.openPopup({
-                    title: 'Erreur',
-                    content: 'Votre pseudo ne doit pas contenir d\'espaces.',
+                    title: t('popups.erreur_titre', 'Erreur'),
+                    content: t('popups.pseudo_espaces', 'Votre pseudo ne doit pas contenir d’espaces.'),
                     options: true
                 });
                 return;
@@ -94,7 +104,7 @@ class Login {
 
             if (MojangConnect.error) {
                 popupLogin.openPopup({
-                    title: 'Erreur',
+                    title: t('popups.erreur_titre', 'Erreur'),
                     content: MojangConnect.message,
                     options: true
                 });
@@ -123,15 +133,15 @@ class Login {
 
         AZauthConnectBTN.addEventListener('click', async () => {
             PopupLogin.openPopup({
-                title: 'Connexion en cours...',
-                content: 'Veuillez patienter...',
+                title: t('popups.connexion_en_cours', 'Connexion en cours…'),
+                content: t('popups.patienter', 'Veuillez patienter…'),
                 color: 'var(--color)'
             });
 
             if (AZauthEmail.value == '' || AZauthPassword.value == '') {
                 PopupLogin.openPopup({
-                    title: 'Erreur',
-                    content: 'Veuillez remplir tous les champs.',
+                    title: t('popups.erreur_titre', 'Erreur'),
+                    content: t('popups.champs_vides', 'Veuillez remplir tous les champs.'),
                     options: true
                 });
                 return;
@@ -141,7 +151,7 @@ class Login {
 
             if (AZauthConnect.error) {
                 PopupLogin.openPopup({
-                    title: 'Erreur',
+                    title: t('popups.erreur_titre', 'Erreur'),
                     content: AZauthConnect.message,
                     options: true
                 });
@@ -158,15 +168,15 @@ class Login {
 
                 connectAZauthA2F.addEventListener('click', async () => {
                     PopupLogin.openPopup({
-                        title: 'Connexion en cours...',
-                        content: 'Veuillez patienter...',
+                        title: t('popups.connexion_en_cours', 'Connexion en cours…'),
+                        content: t('popups.patienter', 'Veuillez patienter…'),
                         color: 'var(--color)'
                     });
 
                     if (AZauthA2F.value == '') {
                         PopupLogin.openPopup({
-                            title: 'Erreur',
-                            content: 'Veuillez entrer le code A2F.',
+                            title: t('popups.erreur_titre', 'Erreur'),
+                            content: t('popups.code_vide', 'Veuillez entrer le code de sécurité.'),
                             options: true
                         });
                         return;
@@ -176,7 +186,7 @@ class Login {
 
                     if (AZauthConnect.error) {
                         PopupLogin.openPopup({
-                            title: 'Erreur',
+                            title: t('popups.erreur_titre', 'Erreur'),
                             content: AZauthConnect.message,
                             options: true
                         });

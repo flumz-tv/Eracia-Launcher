@@ -1,50 +1,75 @@
 <div class="container">
-    <div class="login-home login-tabs">
-        <div class="login-text">Veuillez vous identifier afin de jouer.</div>
+    <div class="login-scrim" aria-hidden="true"></div>
 
-        <div class="login-options">
-            <button class="connect connect-home">Connexion</button>
-            <button class="cancel cancel-home"  style="display: none;">annuler</button>
-        </div>
+    <div class="login-caption">
+        <div class="chip chip-rose" data-badge="connexion.badge"><span class="chip-dot"></span><span class="chip-text">Saison 3</span></div>
+        <p class="login-caption-title" data-ui="connexion.slogan">Un monde à explorer, à bâtir et à défendre ensemble.</p>
+        <div class="login-tags"></div>
     </div>
 
-    <div class="login-offline login-tabs">
-        <div class="login-text">Veuillez entrer votre pseudo</div>
-
-        <div class="input-login">
-            <input type="text" class="email email-offline" placeholder="Pseudo" />
+    <div class="login-panel">
+        <div class="login-brand">
+            <img src="assets/images/icon.png" alt="">
+            <span data-ui="connexion.nom">Eracia</span>
         </div>
 
-        <div class="login-options">
-            <button class="connect connect-offline">Connexion</button>
-            <button class="cancel cancel-offline" style="display: none;">annuler</button>
-        </div>
-    </div>
-
-    <div class="login-AZauth login-tabs">
-        <div class="login-text">Veuillez vous connecter afin de jouer.</div>
-
-        <div class="input-login">
-            <input type="text" class="email email-AZauth" placeholder="E-mail" />
-            <input type="password" class="password password-AZauth" placeholder="Password" />
+        <div class="login-intro">
+            <h1 data-ui="connexion.titre">Bon retour, aventurier</h1>
+            <p data-ui="connexion.texte">Connectez-vous pour rejoindre le serveur et retrouver votre progression.</p>
         </div>
 
-        <div class="login-options">
-            <button class="connect connect-AZauth">Connexion</button>
-            <button class="cancel cancel-AZauth" style="display: none;">annuler</button>
-        </div>
-    </div>
-
-    <div class="login-AZauth-A2F login-tabs">
-        <div class="login-text">Veuillez entrer le code de sécurité.</div>
-
-        <div class="input-login">
-            <input type="text" class="A2F A2F-AZauth" placeholder="Code" />
+        <div class="login-home login-tabs">
+            <div class="login-text" data-ui="connexion.microsoft.etiquette">Avec votre compte Minecraft</div>
+            <div class="login-options">
+                <button class="connect connect-home connect-microsoft">
+                    <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="0" y="0" width="9" height="9" fill="#f25022"/><rect x="11" y="0" width="9" height="9" fill="#7fba00"/><rect x="0" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>
+                    <span data-ui="connexion.microsoft.bouton">Se connecter avec Microsoft</span>
+                </button>
+                <button class="cancel cancel-home" style="display: none;" data-ui="connexion.annuler">Annuler</button>
+            </div>
         </div>
 
-        <div class="login-options">
-            <button class="connect connect-AZauth-A2F">Valider</button>
-            <button class="cancel cancel-AZauth-A2F">annuler</button>
+        <div class="login-offline login-tabs">
+            <label class="login-text" for="login-offline-name" data-ui="connexion.hors_ligne.etiquette">Choisissez votre pseudo</label>
+            <div class="input-login">
+                <input id="login-offline-name" type="text" class="email email-offline" placeholder="Pseudo" data-ui-placeholder="connexion.hors_ligne.champ" autocomplete="off" />
+            </div>
+            <div class="login-options">
+                <button class="connect connect-offline" data-ui="connexion.hors_ligne.bouton">Jouer</button>
+                <button class="cancel cancel-offline" style="display: none;" data-ui="connexion.annuler">Annuler</button>
+            </div>
+        </div>
+
+        <div class="login-AZauth login-tabs">
+            <div class="login-text" data-ui="connexion.site.etiquette">Connectez-vous avec votre compte du site.</div>
+            <div class="input-login">
+                <label class="sr-only" for="login-azauth-email">E-mail</label>
+                <input id="login-azauth-email" type="text" class="email email-AZauth" placeholder="E-mail" data-ui-placeholder="connexion.site.champ_email" />
+                <label class="sr-only" for="login-azauth-password">Mot de passe</label>
+                <input id="login-azauth-password" type="password" class="password password-AZauth" placeholder="Mot de passe" data-ui-placeholder="connexion.site.champ_mot_de_passe" />
+            </div>
+            <div class="login-options">
+                <button class="connect connect-AZauth" data-ui="connexion.site.bouton">Connexion</button>
+                <button class="cancel cancel-AZauth" style="display: none;" data-ui="connexion.annuler">Annuler</button>
+            </div>
+        </div>
+
+        <div class="login-AZauth-A2F login-tabs">
+            <label class="login-text" for="login-azauth-a2f" data-ui="connexion.a2f.etiquette">Entrez le code de sécurité.</label>
+            <div class="input-login">
+                <input id="login-azauth-a2f" type="text" class="A2F A2F-AZauth" placeholder="Code" data-ui-placeholder="connexion.a2f.champ" autocomplete="one-time-code" />
+            </div>
+            <div class="login-options">
+                <button class="connect connect-AZauth-A2F" data-ui="connexion.a2f.bouton">Valider</button>
+                <button class="cancel cancel-AZauth-A2F" data-ui="connexion.annuler">Annuler</button>
+            </div>
+        </div>
+
+        <div class="login-spacer"></div>
+
+        <div class="login-footer">
+            <span><span data-ui="connexion.aide">Besoin d’aide ?</span> <button class="login-link social-block" data-url="https://discord.gg/suyume" data-ui-url="connexion.aide_lien_url" data-ui="connexion.aide_lien">Discord</button></span>
+            <span class="login-version"></span>
         </div>
     </div>
 </div>

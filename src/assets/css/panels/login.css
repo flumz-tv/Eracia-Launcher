@@ -1,17 +1,129 @@
+/*******************************************************************************
+ * Connexion                                                                   *
+ ******************************************************************************/
+
 .login .container {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    position: relative;
     height: 100%;
+    overflow: hidden;
 }
 
-.login-tabs {
+.login-scrim {
     position: absolute;
-    padding: 15px;
-    background: var(--background);
-    border-radius: 15px;
-    text-align: center;
-    min-width: 40%;
+    inset: 0;
+    pointer-events: none;
+    background:
+        linear-gradient(0deg, rgba(var(--scrim), .92) 0%, rgba(var(--scrim), 0) 52%),
+        linear-gradient(90deg, rgba(var(--scrim), .9) 0%, rgba(var(--scrim), .3) 45%, rgba(var(--scrim), 0) 70%);
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* Légende sur la capture */
+
+.login-caption {
+    position: absolute;
+    left: 520px;
+    right: 48px;
+    bottom: 44px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    color: var(--on-image);
+}
+
+.login-caption-title {
+    margin: 0;
+    max-width: 560px;
+    font-family: var(--font-display);
+    font-size: clamp(26px, 2.8vw, 34px);
+    font-weight: 800;
+    line-height: 1.2;
+    text-shadow: 0 6px 28px rgba(0, 0, 0, .6);
+}
+
+.login-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.login-tags span {
+    padding: 7px 12px;
+    border-radius: 10px;
+    background: rgba(15, 10, 19, .66);
+    border: 1px solid rgba(255, 255, 255, .14);
+    backdrop-filter: blur(8px);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* Panneau de connexion */
+
+.login-panel {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 460px;
+    box-sizing: border-box;
+    padding: 40px 48px 28px;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface-strong);
+    backdrop-filter: blur(16px);
+    border-right: 1px solid var(--border);
+    box-shadow: 30px 0 80px var(--shadow);
+    z-index: 2;
+}
+
+.login-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.login-brand img {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    box-shadow: 0 0 0 1px var(--border-strong), 0 8px 24px var(--accent-glow);
+}
+
+.login-brand span {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: .08em;
+}
+
+.login-intro {
+    margin-top: max(32px, 8vh);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.login-intro h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 34px;
+    font-weight: 800;
+    line-height: 1.15;
+}
+
+.login-intro p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--text-muted);
 }
 
 .login-home,
@@ -21,30 +133,151 @@
     display: none;
 }
 
-.login-text {
-    font-size: 1.3rem;
+.login-tabs {
+    margin-top: 32px;
 }
 
-.connect,
-.cancel {
-    background: none;
-    color: var(--color);
-    border: solid 4px var(--element-color);
-    border-radius: 10px;
-    padding: 0.3rem 4rem;
-    font-size: inherit;
-    font-weight: bold;
-    margin: 15px 10px;
+.login-text {
+    display: block;
+    margin-bottom: 12px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+}
+
+.input-login {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
 }
 
 .input-login .email,
 .input-login .password,
 .A2F {
+    width: 100%;
+    height: 50px;
+    box-sizing: border-box;
+    padding: 0 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-soft);
     color: var(--color);
+    font-size: 15px;
+    font-weight: 600;
+    user-select: text;
+    transition: border-color .2s ease;
+}
+
+.input-login .email:focus,
+.input-login .password:focus,
+.A2F:focus {
+    border-color: var(--accent);
+}
+
+.input-login input::placeholder {
+    color: var(--text-faint);
+}
+
+.login-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.connect {
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    border: none;
+    border-radius: var(--radius-m);
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background .2s ease, transform .15s ease;
+}
+
+.connect:hover {
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+}
+
+.connect-microsoft {
+    background: #ffffff;
+    color: #1c1320;
+    box-shadow: 0 0 0 1px var(--border-strong);
+}
+
+.connect-microsoft:hover {
+    background: #ffe3f0;
+}
+
+.connect-microsoft svg {
+    width: 18px;
+    height: 18px;
+}
+
+.cancel {
+    height: 46px;
+    border-radius: var(--radius-m);
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--color);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s ease;
+}
+
+.cancel:hover {
+    background: var(--hover);
+}
+
+.login-spacer {
+    flex: 1;
+}
+
+.login-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12.5px;
+    color: var(--text-faint);
+}
+
+.login-link {
+    padding: 0;
+    border: none;
     background: none;
-    border: solid 2px var(--element-color);
-    border-radius: 30px;
-    width: 50%;
-    padding: 0.4rem 1rem;
-    margin-top: 10px;
+    color: var(--accent-text);
+    font-size: inherit;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.login-link:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 1100px) {
+    .login-panel {
+        width: 400px;
+        padding: 36px 36px 24px;
+    }
+
+    .login-caption {
+        left: 448px;
+        right: 32px;
+    }
+
+    .login-tags {
+        display: none;
+    }
 }

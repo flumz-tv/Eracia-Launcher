@@ -4,7 +4,7 @@
  */
 const require = window.require;
 
-import { config, database, logger, changePanel, appdata, startStatusLoop, pkg, popup } from '../utils.js'
+import { config, database, logger, changePanel, appdata, startStatusLoop, pkg, popup, t, th, list } from '../utils.js'
 
 const { Launch } = require('minecraft-java-core')
 const { ipcRenderer } = require('electron')
@@ -37,7 +37,79 @@ class Home {
         this.news()
         this.socialLick()
         this.instancesSelect()
-        document.querySelector('.settings-btn').addEventListener('click', e => changePanel('settings'))
+        this.navigation()
+    }
+
+    navigation() {
+        document.querySelector('.settings-btn').addEventListener('click', () => changePanel('settings'))
+
+        document.querySelector('.player-options').addEventListener('click', () => {
+            document.querySelector('.settings #account')?.click()
+            changePanel('settings')
+        })
+
+        // Boutons sous le titre : liste "accueil.liens" de texts.json ([{ "texte": "...", "url": "https://..." }])
+        let actions = document.querySelector('.hero-actions')
+        let links = list('accueil.liens', [{ texte: 'Rejoindre le Discord', url: 'https://discord.gg/suyume' }])
+        for (let link of links) {
+            let url = toSafeHttpUrl(link?.url)
+            if (!url || typeof link?.texte !== 'string' || !link.texte) continue
+            let button = document.createElement('button')
+            button.className = 'btn-ghost social-block'
+            button.dataset.url = url
+            button.textContent = link.texte
+            actions.appendChild(button)
+        }
+        actions.style.display = actions.children.length ? '' : 'none'
+    }
+
+    // Image d'une actualité : URL complète, ou chemin relatif au dossier de news.json (ex. "images/saison3.jpg")
+    newsImage(image) {
+        if (typeof image !== 'string' || !image.trim()) return null
+        try {
+            return toSafeHttpUrl(new URL(image.trim(), config.getNewsUrl()).toString())
+        } catch {
+            return null
+        }
+    }
+
+    newsCard({ title, content, author, day, month, image = null, featured = false }) {
+        let blockNews = document.createElement('article');
+        blockNews.classList.add('news-block');
+        if (featured) blockNews.classList.add('news-featured');
+        let date = [day, month].filter(Boolean).join(' ')
+        blockNews.innerHTML = `
+            <div class="news-meta">
+                <span class="news-date">${escapeHtml(date)}</span>
+                ${featured ? `<span class="news-badge">${escapeHtml(t('actualites.a_la_une', 'À la une'))}</span>` : ''}
+            </div>
+            <h3 class="news-title">${escapeHtml(title)}</h3>
+            <div class="news-content bbWrapper"><p>${content}</p></div>
+            <div class="news-footer">
+                <span class="news-author">${author ? escapeHtml(t('actualites.auteur', 'Par {auteur}', { auteur: author })) : ''}</span>
+                <span class="news-more">${escapeHtml(t('actualites.lire', 'Lire la suite'))}</span>
+            </div>`
+
+        if (image) {
+            blockNews.classList.add('has-image')
+            let img = document.createElement('img')
+            img.className = 'news-image'
+            img.alt = ''
+            img.loading = 'lazy'
+            img.addEventListener('error', () => {
+                img.remove()
+                blockNews.classList.remove('has-image')
+            })
+            img.src = image
+            blockNews.prepend(img)
+        }
+
+        blockNews.addEventListener('click', e => {
+            if (blockNews.classList.contains('open') && e.target.closest('.news-content')) return
+            let open = blockNews.classList.toggle('open')
+            blockNews.querySelector('.news-more').textContent = open ? t('actualites.reduire', 'Réduire') : t('actualites.lire', 'Lire la suite')
+        })
+        return blockNews
     }
 
     async news() {
@@ -45,83 +117,42 @@ class Home {
         let news = await config.getNews().then(res => res).catch(err => false);
         if (news) {
             if (!news.length) {
-                let blockNews = document.createElement('div');
-                blockNews.classList.add('news-block');
-                blockNews.innerHTML = `
-                    <div class="news-header">
-                        <img class="server-status-icon" src="assets/images/icon.png">
-                        <div class="header-text">
-                            <div class="title">Aucun news n'ai actuellement disponible.</div>
-                        </div>
-                        <div class="date">
-                            <div class="day">1</div>
-                            <div class="month">Janvier</div>
-                        </div>
-                    </div>
-                    <div class="news-content">
-                        <div class="bbWrapper">
-                            <p>Vous pourrez suivre ici toutes les news relative au serveur.</p>
-                        </div>
-                    </div>`
-                newsElement.appendChild(blockNews);
+                newsElement.appendChild(this.newsCard({
+                    title: t('actualites.vide_titre', 'Aucune actualité pour le moment'),
+                    content: th('actualites.vide_texte', 'Vous pourrez suivre ici toutes les nouveautés du serveur.'),
+                    day: '', month: ''
+                }));
             } else {
-                for (let News of news) {
+                news.forEach((News, index) => {
                     let date = this.getdate(News.publish_date)
-                    let blockNews = document.createElement('div');
-                    blockNews.classList.add('news-block');
-                    blockNews.innerHTML = `
-                        <div class="news-header">
-                            <img class="server-status-icon" src="assets/images/icon.png">
-                            <div class="header-text">
-                                <div class="title">${escapeHtml(News.title)}</div>
-                            </div>
-                            <div class="date">
-                                <div class="day">${escapeHtml(date.day)}</div>
-                                <div class="month">${escapeHtml(date.month)}</div>
-                            </div>
-                        </div>
-                        <div class="news-content">
-                            <div class="bbWrapper">
-                                <p>${escapeHtml(News.content).replace(/\n/g, '<br>')}</p>
-                                <p class="news-author">Auteur - <span>${escapeHtml(News.author)}</span></p>
-                            </div>
-                        </div>`
-                    newsElement.appendChild(blockNews);
-                }
+                    newsElement.appendChild(this.newsCard({
+                        title: News.title,
+                        content: escapeHtml(News.content).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>'),
+                        author: News.author,
+                        day: date.day,
+                        month: date.month,
+                        image: this.newsImage(News.image),
+                        featured: index === 0
+                    }));
+                })
             }
         } else {
-            let blockNews = document.createElement('div');
-            blockNews.classList.add('news-block');
-            blockNews.innerHTML = `
-                <div class="news-header">
-                        <img class="server-status-icon" src="assets/images/icon.png">
-                        <div class="header-text">
-                            <div class="title">Error.</div>
-                        </div>
-                        <div class="date">
-                            <div class="day">1</div>
-                            <div class="month">Janvier</div>
-                        </div>
-                    </div>
-                    <div class="news-content">
-                        <div class="bbWrapper">
-                            <p>Impossible de contacter le serveur des news.</br>Merci de vérifier votre configuration.</p>
-                        </div>
-                    </div>`
-            newsElement.appendChild(blockNews);
+            newsElement.appendChild(this.newsCard({
+                title: t('actualites.erreur_titre', 'Actualités indisponibles'),
+                content: th('actualites.erreur_texte', 'Impossible de contacter le serveur des actualités.\nMerci de vérifier votre connexion.'),
+                day: '', month: ''
+            }));
         }
     }
 
     socialLick() {
-        let socials = document.querySelectorAll('.social-block')
-
-        socials.forEach(social => {
-            social.addEventListener('click', () => {
-                const safeUrl = toSafeHttpUrl(social.dataset.url);
-                if (!safeUrl) return;
-                ipcRenderer.send('open-external-url', safeUrl)
-            })
-        });
+        document.addEventListener('click', e => {
+            let social = e.target.closest?.('.social-block')
+            if (!social) return
+            const safeUrl = toSafeHttpUrl(social.dataset.url);
+            if (!safeUrl) return;
+            ipcRenderer.send('open-external-url', safeUrl)
+        })
     }
 
     async instancesSelect() {
@@ -130,14 +161,17 @@ class Home {
         let instancesList = await config.getInstanceList()
         let instanceSelect = instancesList.find(i => i.name == configClient?.instance_selct) ? configClient?.instance_selct : null
 
-        let instanceBTN = document.querySelector('.play-instance')
+        let playBTN = document.querySelector('.play-btn')
+        let instanceSelectBTN = document.querySelector('.instance-select')
+        let instanceName = document.querySelector('.instance-name')
         let instancePopup = document.querySelector('.instance-popup')
+        let instancesTab = document.querySelector('.instances-tab')
         let instancesListPopup = document.querySelector('.instances-List')
         let instanceCloseBTN = document.querySelector('.close-popup')
 
         if (instancesList.length === 1) {
-            document.querySelector('.instance-select').style.display = 'none'
-            instanceBTN.style.paddingRight = '0'
+            instanceSelectBTN.classList.add('single')
+            instanceSelectBTN.setAttribute('aria-disabled', 'true')
         }
 
         if (!instanceSelect) {
@@ -165,60 +199,63 @@ class Home {
             if (instance.name == instanceSelect) await startStatusLoop(instance.status)
         }
 
+        instanceName.textContent = instanceSelect
+
+        const closeInstancePopup = () => {
+            instancePopup.style.display = 'none'
+            instanceSelectBTN.setAttribute('aria-expanded', 'false')
+        }
+
         instancePopup.addEventListener('click', async e => {
+            if (e.target === instancePopup) return closeInstancePopup()
+            if (!e.target.classList.contains('instance-elements')) return
+
             let configClient = await this.db.readData('configClient')
+            let newInstanceSelect = e.target.id
+            let activeInstanceSelect = document.querySelector('.active-instance')
 
-            if (e.target.classList.contains('instance-elements')) {
-                let newInstanceSelect = e.target.id
-                let activeInstanceSelect = document.querySelector('.active-instance')
+            if (activeInstanceSelect) activeInstanceSelect.classList.toggle('active-instance');
+            e.target.classList.add('active-instance');
 
-                if (activeInstanceSelect) activeInstanceSelect.classList.toggle('active-instance');
-                e.target.classList.add('active-instance');
-
-                configClient.instance_selct = newInstanceSelect
-                await this.db.updateData('configClient', configClient)
-                instanceSelect = instancesList.filter(i => i.name == newInstanceSelect)
-                instancePopup.style.display = 'none'
-                let instance = await config.getInstanceList()
-                let options = instance.find(i => i.name == configClient.instance_selct)
-                await startStatusLoop(options.status)
-            }
+            configClient.instance_selct = newInstanceSelect
+            await this.db.updateData('configClient', configClient)
+            instanceName.textContent = newInstanceSelect
+            closeInstancePopup()
+            let instance = await config.getInstanceList()
+            let options = instance.find(i => i.name == configClient.instance_selct)
+            await startStatusLoop(options.status)
         })
 
-        instanceBTN.addEventListener('click', async e => {
+        instanceSelectBTN.addEventListener('click', async () => {
+            if (instancesList.length === 1) return
+            if (document.querySelector('.play-dock').classList.contains('launching')) return
+
             let configClient = await this.db.readData('configClient')
             let instanceSelect = configClient.instance_selct
             let auth = await this.db.readData('accounts', configClient.account_selected)
 
-            if (e.target.classList.contains('instance-select')) {
-                instancesListPopup.innerHTML = ''
-                for (let instance of instancesList) {
-                    if (instance.whitelistActive) {
-                        instance.whitelist.map(whitelist => {
-                            if (whitelist == auth?.name) {
-                                if (instance.name == instanceSelect) {
-                                    instancesListPopup.innerHTML += `<div id="${escapeHtml(instance.name)}" class="instance-elements active-instance">${escapeHtml(instance.name)}</div>`
-                                } else {
-                                    instancesListPopup.innerHTML += `<div id="${escapeHtml(instance.name)}" class="instance-elements">${escapeHtml(instance.name)}</div>`
-                                }
-                            }
-                        })
-                    } else {
-                        if (instance.name == instanceSelect) {
-                            instancesListPopup.innerHTML += `<div id="${escapeHtml(instance.name)}" class="instance-elements active-instance">${escapeHtml(instance.name)}</div>`
-                        } else {
-                            instancesListPopup.innerHTML += `<div id="${escapeHtml(instance.name)}" class="instance-elements">${escapeHtml(instance.name)}</div>`
-                        }
-                    }
-                }
-
-                instancePopup.style.display = 'flex'
+            instancesListPopup.innerHTML = ''
+            for (let instance of instancesList) {
+                if (instance.whitelistActive && !instance.whitelist.includes(auth?.name)) continue
+                let active = instance.name == instanceSelect ? ' active-instance' : ''
+                instancesListPopup.innerHTML += `<button id="${escapeHtml(instance.name)}" class="instance-elements${active}">${escapeHtml(instance.name)}</button>`
             }
 
-            if (!e.target.classList.contains('instance-select')) this.startGame()
+            let containerRect = document.querySelector('.home .container').getBoundingClientRect()
+            let buttonRect = instanceSelectBTN.getBoundingClientRect()
+            instancesTab.style.left = `${Math.max(16, buttonRect.left - containerRect.left)}px`
+            instancesTab.style.bottom = `${containerRect.bottom - buttonRect.top + 22}px`
+
+            instancePopup.style.display = 'block'
+            instanceSelectBTN.setAttribute('aria-expanded', 'true')
         })
 
-        instanceCloseBTN.addEventListener('click', () => instancePopup.style.display = 'none')
+        playBTN.addEventListener('click', () => {
+            if (document.querySelector('.play-dock').classList.contains('launching')) return
+            this.startGame()
+        })
+
+        instanceCloseBTN.addEventListener('click', closeInstancePopup)
     }
 
     async startGame() {
@@ -264,10 +301,32 @@ class Home {
         let authenticator = await this.db.readData('accounts', configClient.account_selected)
         let options = instance.find(i => i.name == configClient.instance_selct)
 
-        let playInstanceBTN = document.querySelector('.play-instance')
-        let infoStartingBOX = document.querySelector('.info-starting-game')
+        let playDock = document.querySelector('.play-dock')
+        let playBTN = document.querySelector('.play-btn')
+        let playLabel = document.querySelector('.play-label')
         let infoStarting = document.querySelector(".info-starting-game-text")
+        let infoStartingSub = document.querySelector(".info-starting-game-sub")
         let progressBar = document.querySelector('.progress-bar')
+        let progressFill = document.querySelector('.dock-progress-fill')
+
+        const setProgress = (label, progress, size) => {
+            let percent = size ? Math.min(100, Math.round((progress / size) * 100)) : 0
+            infoStarting.textContent = label
+            infoStartingSub.textContent = t('lancement.progression', '{pourcent} % · ne fermez pas le launcher', { pourcent: percent })
+            playLabel.textContent = `${percent} %`
+            progressFill.style.width = `${percent}%`
+            progressBar.value = progress;
+            progressBar.max = size;
+        }
+
+        const resetPlay = () => {
+            playDock.classList.remove('launching')
+            playBTN.removeAttribute('aria-busy')
+            playLabel.textContent = t('lancement.jouer', 'Jouer')
+            progressFill.style.width = '0%'
+            infoStarting.textContent = t('lancement.verification_courte', 'Vérification')
+            infoStartingSub.textContent = t('lancement.ne_fermez_pas', 'Ne fermez pas le launcher')
+        }
 
         let opt = {
             url: options.url,
@@ -310,9 +369,11 @@ class Home {
 
         launch.Launch(opt);
 
-        playInstanceBTN.style.display = "none"
-        infoStartingBOX.style.display = "block"
-        progressBar.style.display = "";
+        playDock.classList.add('launching')
+        playBTN.setAttribute('aria-busy', 'true')
+        playLabel.textContent = '…'
+        infoStarting.textContent = t('lancement.preparation', 'Préparation du jeu')
+        infoStartingSub.textContent = t('lancement.ne_fermez_pas', 'Ne fermez pas le launcher')
         ipcRenderer.send('main-window-progress-load')
 
         launch.on('extract', extract => {
@@ -321,17 +382,13 @@ class Home {
         });
 
         launch.on('progress', (progress, size) => {
-            infoStarting.textContent = `Téléchargement ${((progress / size) * 100).toFixed(0)}%`
+            setProgress(t('lancement.telechargement', 'Téléchargement des fichiers'), progress, size)
             ipcRenderer.send('main-window-progress', { progress, size })
-            progressBar.value = progress;
-            progressBar.max = size;
         });
 
         launch.on('check', (progress, size) => {
-            infoStarting.textContent = `Vérification ${((progress / size) * 100).toFixed(0)}%`
+            setProgress(t('lancement.verification', 'Vérification des fichiers'), progress, size)
             ipcRenderer.send('main-window-progress', { progress, size })
-            progressBar.value = progress;
-            progressBar.max = size;
         });
 
         launch.on('estimated', (time) => {
@@ -348,17 +405,20 @@ class Home {
         launch.on('patch', patch => {
             console.log(patch);
             ipcRenderer.send('main-window-progress-load')
-            infoStarting.textContent = `Patch en cours...`
+            infoStarting.textContent = t('lancement.correctifs', 'Application des correctifs…')
+            playLabel.textContent = '…'
         });
 
         launch.on('data', (e) => {
-            progressBar.style.display = "none"
+            progressFill.style.width = '100%'
+            playLabel.textContent = t('lancement.en_jeu', 'En jeu')
+            infoStartingSub.textContent = t('lancement.bon_jeu', 'Bonne aventure !')
             if (closeLauncher == 'close-launcher') {
                 ipcRenderer.send("main-window-hide")
             };
             new logger('Minecraft', '#36b030');
             ipcRenderer.send('main-window-progress-load')
-            infoStarting.textContent = `Demarrage en cours...`
+            infoStarting.textContent = t('lancement.demarre', 'Minecraft est lancé')
             console.log(e);
         })
 
@@ -367,9 +427,7 @@ class Home {
                 ipcRenderer.send("main-window-show")
             };
             ipcRenderer.send('main-window-progress-reset')
-            infoStartingBOX.style.display = "none"
-            playInstanceBTN.style.display = "flex"
-            infoStarting.textContent = `Vérification`
+            resetPlay()
             new logger(pkg.name, '#7289da');
             console.log('Close');
         });
@@ -378,7 +436,7 @@ class Home {
             let popupError = new popup()
 
             popupError.openPopup({
-                title: 'Erreur',
+                title: t('popups.erreur_titre', 'Erreur'),
                 content: err.error,
                 color: 'red',
                 options: true
@@ -388,9 +446,7 @@ class Home {
                 ipcRenderer.send("main-window-show")
             };
             ipcRenderer.send('main-window-progress-reset')
-            infoStartingBOX.style.display = "none"
-            playInstanceBTN.style.display = "flex"
-            infoStarting.textContent = `Vérification`
+            resetPlay()
             new logger(pkg.name, '#7289da');
             console.log(err);
         });

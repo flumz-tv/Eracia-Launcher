@@ -5,7 +5,7 @@
 
 const require = window.require;
 
-import { changePanel, accountSelect, database, Slider, config, setStatus, popup, appdata, setBackground } from '../utils.js'
+import { changePanel, accountSelect, database, Slider, config, setStatus, popup, appdata, setBackground, t, th } from '../utils.js'
 const { ipcRenderer } = require('electron');
 const os = require('os');
 
@@ -23,6 +23,8 @@ class Settings {
     }
 
     navBTN() {
+        document.querySelector('.settings-home-btn').addEventListener('click', () => changePanel('home'))
+
         document.querySelector('.nav-box').addEventListener('click', e => {
             if (e.target.classList.contains('nav-settings-btn')) {
                 let id = e.target.id
@@ -55,8 +57,8 @@ class Settings {
                 let id = e.target.id
                 if (e.target.classList.contains('account')) {
                     popupAccount.openPopup({
-                        title: 'Connexion',
-                        content: 'Veuillez patienter...',
+                        title: t('popups.connexion_titre', 'Connexion'),
+                        content: t('popups.patienter', 'Veuillez patienter…'),
                         color: 'var(--color)'
                     })
 
@@ -74,8 +76,8 @@ class Settings {
 
                 if (e.target.classList.contains("delete-profile")) {
                     popupAccount.openPopup({
-                        title: 'Connexion',
-                        content: 'Veuillez patienter...',
+                        title: t('popups.connexion_titre', 'Connexion'),
+                        content: t('popups.patienter', 'Veuillez patienter…'),
                         color: 'var(--color)'
                     })
                     await this.db.deleteData('accounts', id);
@@ -129,8 +131,10 @@ class Settings {
         let totalMem = Math.trunc(os.totalmem() / 1073741824 * 10) / 10;
         let freeMem = Math.trunc(os.freemem() / 1073741824 * 10) / 10;
 
-        document.getElementById("total-ram").textContent = `${totalMem} Go`;
-        document.getElementById("free-ram").textContent = `${freeMem} Go`;
+        document.querySelector(".ram-text").innerHTML = th('reglages.memoire.texte', 'Votre PC dispose de {total} Go ({libre} Go libres). Au-delà de la moitié, vos autres applications risquent de ralentir.', {
+            total: String(totalMem).replace('.', ','),
+            libre: String(freeMem).replace('.', ',')
+        });
 
         let sliderDiv = document.querySelector(".memory-slider");
         sliderDiv.setAttribute("max", Math.trunc((80 * totalMem) / 100));
@@ -150,14 +154,49 @@ class Settings {
 
         let minSpan = document.querySelector(".slider-touch-left span");
         let maxSpan = document.querySelector(".slider-touch-right span");
+        let maxValue = document.querySelector(".ram-max-value");
+        let presetsBox = document.querySelector(".ram-presets");
+        const formatGo = (value) => String(parseFloat(value)).replace('.', ',');
 
-        minSpan.setAttribute("value", `${ram.ramMin} Go`);
-        maxSpan.setAttribute("value", `${ram.ramMax} Go`);
+        const showRam = (min, max) => {
+            minSpan.setAttribute("value", `${formatGo(min)} Go`);
+            maxSpan.setAttribute("value", `${formatGo(max)} Go`);
+            maxValue.textContent = formatGo(max);
+            presetsBox.querySelectorAll('.ram-preset').forEach(btn => {
+                btn.classList.toggle('active-preset', parseFloat(btn.dataset.value) === parseFloat(max));
+            });
+        };
+
+        // Préréglages : la valeur conseillée est la plus grande qui reste sous la moitié de la RAM (8 Go max).
+        let sliderMax = parseFloat(sliderDiv.getAttribute("max"));
+        let presets = [2, 4, 6, 8, 12, 16].filter(value => value <= sliderMax);
+        let recommended = presets.filter(value => value <= Math.min(8, totalMem / 2)).pop() || presets[0];
+
+        for (let value of presets) {
+            let button = document.createElement('button');
+            button.classList.add('ram-preset');
+            button.dataset.value = value;
+            button.textContent = value === recommended ? t('reglages.memoire.conseille', '{valeur} Go · conseillé', { valeur: value }) : `${value} Go`;
+            button.addEventListener('click', async () => {
+                let config = await this.db.readData('configClient');
+                let min = parseFloat(config.java_config.java_memory.min);
+                if (!(min < value)) min = Math.max(0.5, value / 2);
+                slider.minValue = min;
+                slider.maxValue = value;
+                slider.setMinValue(min);
+                slider.setMaxValue(value);
+                showRam(min, value);
+                config.java_config.java_memory = { min: min, max: value };
+                this.db.updateData('configClient', config);
+            });
+            presetsBox.appendChild(button);
+        }
+
+        showRam(ram.ramMin, ram.ramMax);
 
         slider.on("change", async (min, max) => {
             let config = await this.db.readData('configClient');
-            minSpan.setAttribute("value", `${min} Go`);
-            maxSpan.setAttribute("value", `${max} Go`);
+            showRam(min, max);
             config.java_config.java_memory = { min: min, max: max };
             this.db.updateData('configClient', config);
         });
@@ -168,7 +207,7 @@ class Settings {
         javaPathText.textContent = `${await appdata()}/${process.platform == 'darwin' ? this.config.dataDirectory : `.${this.config.dataDirectory}`}/runtime`;
 
         let configClient = await this.db.readData('configClient')
-        let javaPath = configClient?.java_config?.java_path || 'Utiliser la version de java livre avec le launcher';
+        let javaPath = configClient?.java_config?.java_path || t('reglages.java.fourni', 'Version de Java fournie avec le launcher');
         let javaPathInputTxt = document.querySelector(".java-path-input-text");
         let javaPathInputFile = document.querySelector(".java-path-input-file");
         javaPathInputTxt.value = javaPath;
@@ -189,12 +228,12 @@ class Settings {
                 javaPathInputTxt.value = file;
                 configClient.java_config.java_path = file
                 await this.db.updateData('configClient', configClient);
-            } else alert("Le nom du fichier doit être java ou javaw");
+            } else alert(t('reglages.java.mauvais_fichier', 'Le fichier choisi doit s’appeler java ou javaw.'));
         });
 
         document.querySelector(".java-path-reset").addEventListener("click", async () => {
             let configClient = await this.db.readData('configClient')
-            javaPathInputTxt.value = 'Utiliser la version de java livre avec le launcher';
+            javaPathInputTxt.value = t('reglages.java.fourni', 'Version de Java fournie avec le launcher');
             configClient.java_config.java_path = null
             await this.db.updateData('configClient', configClient);
         });

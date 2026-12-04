@@ -8,7 +8,7 @@ const require = window.require;
 const { ipcRenderer } = require('electron');
 const pkg = require('../package.json');
 const os = require('os');
-import { config, database } from './utils.js';
+import { config, database, setTexts, applyTexts, t, list } from './utils.js';
 const nodeFetch = require("node-fetch");
 
 function escapeHtml(value) {
@@ -40,6 +40,9 @@ class Splash {
         this.message = document.querySelector(".message");
         this.progress = document.querySelector(".progress");
         document.addEventListener('DOMContentLoaded', async () => {
+            // Textes du serveur web (2,5 s max, sinon textes par défaut)
+            setTexts(await Promise.race([config.getTexts(), sleep(2500).then(() => ({}))]));
+            applyTexts(document);
             let databaseLauncher = new database();
             let configClient = await databaseLauncher.readData('configClient');
             let theme = configClient?.launcher_config?.theme || "auto"
@@ -51,14 +54,17 @@ class Splash {
     }
 
     async startAnimation() {
-        let splashes = [
-            { "message": "Je... vie...", "author": "Luuxis" },
-            { "message": "Salut je suis du code.", "author": "Luuxis" },
-            { "message": "Linux n'est pas un os, mais un kernel.", "author": "Luuxis" }
-        ];
-        let splash = splashes[Math.floor(Math.random() * splashes.length)];
-        this.splashMessage.textContent = splash.message;
-        this.splashAuthor.children[0].textContent = "@" + splash.author;
+        let tips = list('splash.astuces', [
+            "Allouez au moins 4 Go de RAM dans les réglages pour un jeu fluide.",
+            "Les événements de la communauté sont annoncés en avant-première sur le Discord.",
+            "Votre compte reste enregistré : un clic sur Jouer et c’est parti.",
+            "Plusieurs comptes ? Changez-en depuis la barre de jeu, en bas de l’accueil."
+        ]).filter(tip => typeof tip === 'string' && tip);
+        let tip = tips.length ? tips[Math.floor(Math.random() * tips.length)] : '';
+        this.splashMessage.textContent = tip;
+        this.splashAuthor.children[0].textContent = tip ? t('splash.astuce_titre', 'Astuce') : '';
+        let version = document.querySelector(".splash-version");
+        if (version) version.textContent = t('splash.version', 'Launcher v{version}', { version: pkg.version });
         await sleep(100);
         document.querySelector("#splash").style.display = "block";
         await sleep(500);
@@ -73,14 +79,14 @@ class Splash {
     }
 
     async checkUpdate() {
-        this.setStatus(`Recherche de mise à jour...`);
+        this.setStatus(t('splash.recherche', 'Recherche de mise à jour…'));
 
         ipcRenderer.invoke('update-app').then().catch(err => {
-            return this.shutdown(`erreur lors de la recherche de mise à jour :\n${err.message}`);
+            return this.shutdown(t('splash.erreur_maj', 'Erreur lors de la recherche de mise à jour :\n{erreur}', { erreur: err.message }));
         });
 
         ipcRenderer.on('updateAvailable', () => {
-            this.setStatus(`Mise à jour disponible !`);
+            this.setStatus(t('splash.maj_disponible', 'Mise à jour disponible !'));
             if (os.platform() == 'win32') {
                 this.toggleProgress();
                 ipcRenderer.send('start-update');
@@ -127,12 +133,12 @@ class Splash {
         else if (os == 'linux') latest = this.getLatestReleaseForOS('linux', '.appimage', latestRelease);
 
 
-        this.setStatus(`Mise à jour disponible !<br><div class="download-update">Télécharger</div>`, true);
+        this.setStatus(`${escapeHtml(t('splash.maj_disponible', 'Mise à jour disponible !'))}<br><div class="download-update">${escapeHtml(t('splash.telecharger', 'Télécharger'))}</div>`, true);
         document.querySelector(".download-update").addEventListener("click", () => {
             const safeUrl = toSafeHttpUrl(latest?.browser_download_url);
-            if (!safeUrl) return this.shutdown("Lien de téléchargement invalide.");
+            if (!safeUrl) return this.shutdown(t('splash.lien_invalide', 'Lien de téléchargement invalide.'));
             ipcRenderer.send('open-external-url', safeUrl);
-            return this.shutdown("Téléchargement en cours...");
+            return this.shutdown(t('splash.telechargement', 'Téléchargement en cours…'));
         });
     }
 
@@ -143,21 +149,22 @@ class Splash {
             this.startLauncher();
         }).catch(e => {
             console.error(e);
-            return this.shutdown("Aucune connexion internet détectée,\nveuillez réessayer ultérieurement.");
+            return this.shutdown(t('splash.hors_ligne', 'Aucune connexion internet détectée,\nveuillez réessayer ultérieurement.'));
         })
     }
 
     startLauncher() {
-        this.setStatus(`Démarrage du launcher`);
+        this.setStatus(t('splash.demarrage', 'Démarrage du launcher'));
         ipcRenderer.send('main-window-open');
         ipcRenderer.send('update-window-close');
     }
 
     shutdown(text) {
-        this.setStatus(`${text}\nArrêt dans 5s`);
+        const stopIn = (seconds) => `${text}\n${t('splash.arret', 'Arrêt dans {secondes} s', { secondes: seconds })}`;
+        this.setStatus(stopIn(5));
         let i = 4;
         setInterval(() => {
-            this.setStatus(`${text}\nArrêt dans ${i--}s`);
+            this.setStatus(stopIn(i--));
             if (i < 0) ipcRenderer.send('update-window-close');
         }, 1000);
     }

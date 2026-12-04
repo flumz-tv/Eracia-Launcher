@@ -1,10 +1,21 @@
 @import "font.css";
 @import 'theme.css';
 
+/*******************************************************************************
+ * Splash de mise à jour (400 × 500)                                           *
+ ******************************************************************************/
+
 body {
-    background-color: var(--background);
-    font-family: "Poppins";
-    letter-spacing: 0px;
+    margin: 0;
+    width: 400px;
+    height: 500px;
+    overflow: hidden;
+    background-color: #0f0a13;
+    color: #f6eef7;
+    font-family: var(--font-body);
+    user-select: none;
+    -webkit-app-region: drag;
+    -webkit-font-smoothing: antialiased;
 }
 
 img {
@@ -12,14 +23,32 @@ img {
     user-select: none;
 }
 
+.splash-bg {
+    position: fixed;
+    inset: 0;
+    background:
+        linear-gradient(180deg, rgba(15, 10, 19, .55) 0%, rgba(15, 10, 19, .82) 45%, rgba(15, 10, 19, .97) 72%),
+        url('../images/background/dark/2026-04-24_15.54.17.png') center 60% / cover no-repeat;
+}
+
+#splash {
+    position: relative;
+    width: 400px;
+    height: 500px;
+}
+
+/* Logo */
+
 .splash {
     position: absolute;
-    top: 180px;
+    top: 120px;
     left: 50%;
-    transform: translate(-50%);
-    width: 140px;
-    height: 140px;
-    transition: opacity .3s, top 1.5s;
+    width: 108px;
+    height: 108px;
+    border-radius: 28px;
+    transform: translateX(-50%);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .18), 0 14px 44px rgba(255, 111, 174, .45);
+    transition: opacity .3s, top 1.2s cubic-bezier(.2, .8, .2, 1);
     opacity: 0;
 }
 
@@ -28,19 +57,86 @@ img {
 }
 
 .splash.translate {
-    top: 129px;
+    top: 64px;
+}
+
+.splash-ring {
+    position: absolute;
+    top: 52px;
+    left: 50%;
+    width: 132px;
+    height: 132px;
+    margin-left: -66px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    border: 2px dashed rgba(255, 111, 174, .6);
+    opacity: 0;
+    animation: splash-fade .8s ease 1.4s forwards, splash-spin 6s linear infinite;
+}
+
+.splash-brand {
+    position: absolute;
+    top: 200px;
+    left: 0;
+    width: 400px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    opacity: 0;
+    animation: splash-fade .8s ease 1.4s forwards;
+}
+
+.splash-name {
+    font-family: var(--font-display);
+    font-size: 34px;
+    font-weight: 900;
+    letter-spacing: .1em;
+    color: #ffffff;
+}
+
+.splash-season {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: #ffc2dc;
+}
+
+/* Astuce */
+
+.splash-author {
+    position: absolute;
+    top: 292px;
+    left: 0;
+    width: 400px;
+    margin: 0;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    transition: opacity 1.2s;
+    opacity: 0;
+}
+
+.splash-author.opacity {
+    opacity: 1;
 }
 
 .splash-message {
     position: absolute;
-    top: 289px;
-    left: 0px;
-    width: 400px;
-    font: normal normal bold 19px/29px Poppins;
+    top: 312px;
+    left: 36px;
+    width: 328px;
+    margin: 0;
     text-align: center;
-    letter-spacing: 0px;
-    transition: opacity 1.5s;
-    color: var(--color);
+    font-size: 13px;
+    line-height: 1.5;
+    font-weight: 500;
+    color: #cfc3d6;
+    transition: opacity 1.2s;
     opacity: 0;
 }
 
@@ -48,67 +144,56 @@ img {
     opacity: 1;
 }
 
-.splash-author {
-    position: absolute;
-    top: 326px;
-    left: 0px;
-    width: 400px;
-    text-align: center;
-    transition: opacity 1.5s;
-    font: normal normal normal 9px/13px Poppins;
-    color: var(--color);
-    opacity: 0;
-}
-
-.splash-author .author {
-    font: normal normal bold 9px/13px Poppins;
-}
-
-.splash-author.opacity {
-    opacity: 1;
-}
+/* Statut + progression */
 
 .message {
     position: absolute;
-    top: 347px;
-    left: 0px;
-    width: 400px;
+    top: 382px;
+    left: 32px;
+    width: 336px;
+    margin: 0;
     text-align: center;
-    transition: opacity 1.5s;
-    font: normal normal bold 18px/27px Poppins;
-    color: var(--color);
+    font-size: 14px;
+    line-height: 1.45;
+    font-weight: 800;
+    color: #ffffff;
+    transition: opacity 1.2s;
     opacity: 0;
-}
-
-.download-update {
-    position: absolute;
-    left: 25%;
-    margin-top: 20px;
-    width: 200px;
-    font: normal normal bold 22px / 45px Poppins;
-    color: var(--color);
-    border: 2px solid var(--color);
-    border-radius: 15px;
-    transition: background-color .2s, color .2s;
-}
-
-.download-update:hover {
-    background-color: var(--color);
-    color: var(--background);
-    cursor: pointer;
+    -webkit-app-region: no-drag;
 }
 
 .message.opacity {
     opacity: 1;
 }
 
+.download-update {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 10px;
+    height: 44px;
+    padding: 0 26px;
+    border-radius: 14px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background .2s;
+}
+
+.download-update:hover {
+    background: var(--accent-hover);
+}
+
 .progress {
     position: absolute;
-    top: 410px;
-    left: 106px;
-    width: 189px;
-    height: 10px;
+    top: 420px;
+    left: 32px;
+    width: 336px;
+    height: 6px;
     appearance: none;
+    border: none;
     transition: opacity .2s;
     opacity: 0;
 }
@@ -118,12 +203,31 @@ img {
 }
 
 .progress::-webkit-progress-bar {
-    background-color: var(--background);
-    border: solid 1px var(--element-color);
-    border-radius: 10px;
+    background-color: rgba(255, 255, 255, .1);
+    border-radius: 4px;
 }
 
 .progress::-webkit-progress-value {
-    background-color: var(--element-color);
-    border-radius: 10px;
+    background-color: var(--accent);
+    border-radius: 4px;
+    box-shadow: 0 0 12px var(--accent);
+}
+
+.splash-version {
+    position: absolute;
+    bottom: 16px;
+    left: 0;
+    width: 400px;
+    margin: 0;
+    text-align: center;
+    font-size: 11.5px;
+    color: #8f8296;
+}
+
+@keyframes splash-fade {
+    to { opacity: 1; }
+}
+
+@keyframes splash-spin {
+    to { transform: rotate(360deg); }
 }

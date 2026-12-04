@@ -1,458 +1,737 @@
-.home .container {
-    display: flex;
-    height: 100%;
-    flex-direction: column;
-    align-items: center;
-}
-
 /*******************************************************************************
- *                                                                             *
- * Status server                                                               *
- *                                                                             *
+ * Accueil                                                                     *
  ******************************************************************************/
 
-.status-server {
+.home .container {
     position: relative;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: var(--background);
-    width: 25rem;
-    height: 3rem;
-    color: var(--color);
-    border-radius: 10px;
-    margin-top: 3rem;
-    padding: 1rem;
-    text-align: center;
+    height: 100%;
+    overflow: hidden;
 }
 
-.server-status-icon {
-    height: 3.3rem;
-}
-
-.server-status-name {
-    font-size: 1.5rem;
-    color: var(--color);
-}
-
-.server-status-text {
-    font-size: 0.6rem;
-    color: #1AC707;
-}
-
-.server-status-infos .red {
-    color: #FF0409;
-}
-
-.status-player-count {
-    background: var(--shadow);
-    min-width: 3rem;
-    height: 3rem;
-    border-radius: 10px;
-}
-
-.player-count {
-    font-size: 1.5rem;
-    margin: 0.4rem 0.5rem;
-}
-
-.status-player-count:after {
+.home-scrim {
     position: absolute;
-    content: '';
-    width: 10px;
-    height: 10px;
-    top: 10px;
-    right: 10px;
-    border-radius: 15px;
-    border: solid 5px var(--background);
-    background: #1AC707;
-}
-
-.red:after {
-    background: #FF0409;
-}
-
-.home-bottom {
-    position: relative;
-    width: 100%;
-    height: calc(100% - 80px - 8rem);
-    display: flex;
+    inset: 0;
+    pointer-events: none;
+    background:
+        linear-gradient(0deg, rgba(var(--scrim), .96) 0%, rgba(var(--scrim), .55) 22%, rgba(var(--scrim), 0) 46%),
+        linear-gradient(90deg, rgba(var(--scrim), .94) 0%, rgba(var(--scrim), .74) 30%, rgba(var(--scrim), .18) 58%, rgba(var(--scrim), .42) 100%);
 }
 
 /*******************************************************************************
- *                                                                             *
- * news server                                                                 *
- *                                                                             *
+ * Hero                                                                        *
+ ******************************************************************************/
+
+.home-hero {
+    position: absolute;
+    left: 128px;
+    top: max(72px, 14vh);
+    width: min(520px, calc(100% - 128px - 370px));
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    color: var(--on-image);
+    z-index: 2;
+}
+
+.hero-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(64px, 7.5vw, 96px);
+    line-height: .95;
+    letter-spacing: .05em;
+    color: var(--on-image);
+    text-shadow: 0 8px 36px rgba(0, 0, 0, .55);
+}
+
+.hero-text {
+    margin: 0;
+    max-width: 450px;
+    font-size: 18px;
+    line-height: 1.55;
+    font-weight: 500;
+    color: var(--on-image-muted);
+    text-shadow: 0 2px 12px rgba(0, 0, 0, .5);
+}
+
+.hero-players {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--on-image-muted);
+}
+
+.hero-players strong {
+    color: var(--on-image);
+    font-weight: 800;
+}
+
+.hero-players-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--online);
+    box-shadow: 0 0 10px var(--online);
+    animation: home-blink 1.8s ease-in-out infinite;
+}
+
+.hero-players.offline {
+    visibility: hidden;
+}
+
+.hero-players .players-empty,
+.hero-players.empty .players-some {
+    display: none;
+}
+
+.hero-players.empty .players-empty {
+    display: inline;
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 2px;
+}
+
+.hero-actions .btn-ghost {
+    color: var(--on-image);
+    background: rgba(255, 255, 255, .08);
+    border-color: rgba(255, 255, 255, .2);
+    backdrop-filter: blur(8px);
+}
+
+.hero-actions .btn-ghost:hover {
+    background: rgba(255, 255, 255, .16);
+    border-color: var(--accent-line);
+}
+
+/*******************************************************************************
+ * Actualités                                                                  *
  ******************************************************************************/
 
 .new-tab {
+    position: absolute;
+    top: 52px;
+    right: 24px;
+    bottom: 132px;
+    width: 316px;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    width: 85%;
-    height: 100%;
+    gap: 12px;
+    z-index: 2;
+}
+
+.news-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
 }
 
 .titre-tab-new {
-    margin-top: 1rem;
-    font-size: 2rem;
-    padding: 0.5rem 1rem;
-    border-radius: 2rem;
-    background: var(--background-transparent);
-    color: var(--color);
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: .1em;
+    color: var(--on-image);
+    text-shadow: 0 2px 12px rgba(0, 0, 0, .6);
 }
 
 .news-list {
-    width: 90%;
-    height: 100%;
-    border-radius: 10px;
-    margin: 1rem 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-right: 4px;
 }
 
 .news-block {
-    width: 100%;
-    margin: 0 0 1rem 0;
-    border-radius: 10px;
-    background: var(--background-transparent);
-}
-
-.news-header {
-    display: flex;
-    justify-content: space-between;
-    padding: 1rem 1.5rem;
-    align-items: center;
-}
-
-.header-text .title {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    font-size: 1.2rem;
-    text-align: center;
-}
-
-.news-header .date {
+    position: relative;
+    overflow: hidden;
+    flex: none;
     display: flex;
     flex-direction: column;
-    align-items: center;
-}
-
-.news-content .bbWrapper {
-    padding: 0 1.5rem;
-    padding-bottom: 1rem;
-    font-size: 1.2rem;
-
-}
-
-.news-content .bbWrapper p {
-    font-weight: 100;
-    margin: 0;
-
-}
-
-.news-content .bbWrapper .news-author {
-    margin-top: 1rem;
-    text-align: end;
-    font-size: 0.8rem;
-}
-
-.news-content .bbWrapper .news-author span {
-    font-weight: 700;
-}
-
-/*******************************************************************************
- *                                                                             *
- * social server                                                               *
- *                                                                             *
- ******************************************************************************/
-
-.social-tab {
-    position: absolute;
-    display: flex;
-    bottom: 0;
-    right: 0;
-    width: 15%;
-    height: calc(80% - 1rem);
-    justify-content: center;
-    margin-bottom: 1rem;
-}
-
-.social-list {
-    border-radius: 10px;
-    height: 100%;
-}
-
-.social-block {
-    display: flex;
-    background: var(--background-transparent);
-    width: 90px;
-    height: 90px;
-    margin-bottom: 1rem;
-    border-radius: 10px;
-    font-size: 2rem;
+    gap: 6px;
+    padding: 14px 16px;
+    border-radius: var(--radius-m);
+    background: var(--surface);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
     cursor: pointer;
-    align-items: center;
-    justify-content: center;
+    transition: border-color .2s ease, background .2s ease;
 }
 
-.social-block .icon-social {
+.news-block:hover {
+    border-color: var(--accent-line);
+}
+
+.news-featured {
+    border-color: var(--accent-line);
+}
+
+.news-image {
+    display: block;
+    width: calc(100% + 32px);
+    height: 118px;
+    margin: -14px -16px 4px;
+    object-fit: cover;
     pointer-events: none;
-    background-repeat: no-repeat;
-    height: 55%;
-    width: 55%;
-    filter: var(--svg-color);
+}
+
+.news-featured .news-image {
+    height: 140px;
+}
+
+.news-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    pointer-events: none;
+}
+
+.news-date {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--accent-text);
+}
+
+.news-badge {
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.news-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: var(--color);
+    pointer-events: none;
+}
+
+.news-content {
+    font-size: 13px;
+    line-height: 1.5;
+    font-weight: 500;
+    color: var(--text-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.news-content p {
+    margin: 0;
+}
+
+.news-block.open .news-content {
+    display: block;
+    -webkit-line-clamp: unset;
+    user-select: text;
+    pointer-events: auto;
+}
+
+.news-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--text-faint);
+    pointer-events: none;
+}
+
+.news-more {
+    font-weight: 800;
+    color: var(--accent-text);
 }
 
 /*******************************************************************************
- *                                                                             *
- * sidebar                                                                     *
- *                                                                             *
+ * Barre de jeu                                                                *
  ******************************************************************************/
 
-.sidebar {
+.play-dock {
+    position: absolute;
+    left: 100px;
+    right: 24px;
+    bottom: 24px;
+    height: 92px;
+    box-sizing: border-box;
+    padding: 0 14px;
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    width: 100%;
-    height: 90px;
-    background: var(--background-transparent);
+    gap: 14px;
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    box-shadow: 0 22px 54px var(--shadow);
+    z-index: 4;
+}
+
+.dock-progress {
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    top: -1px;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--border);
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity .3s ease;
+}
+
+.dock-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+    transition: width .2s linear;
+}
+
+.play-dock.launching .dock-progress {
+    opacity: 1;
 }
 
 .player-options {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    border-radius: 15px;
-    height: 3rem;
-    margin: 0 1.5rem;
+    gap: 12px;
+    padding: 8px 14px 8px 8px;
+    border: none;
+    border-radius: var(--radius-m);
+    background: transparent;
+    color: var(--color);
+    text-align: left;
+    cursor: pointer;
+    min-width: 0;
+    transition: background .2s ease;
+}
+
+.player-options:hover,
+.instance-select:hover {
+    background: var(--hover);
 }
 
 .player-head {
-    background: url('../../images/default/setve.png'), no-repeat;
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    background: url('../../images/default/setve.png') no-repeat;
     background-size: cover;
     image-rendering: pixelated;
-    transition: var(--transition);
-    height: 3rem;
-    width: 3rem;
+    box-shadow: 0 0 0 2px var(--accent-line);
     pointer-events: none;
-    border-radius: 15px;
 }
 
-.player-menu {
-    color: var(--element-color);
-    transform: rotate(270deg);
+.player-infos,
+.instance-infos {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
     pointer-events: none;
+}
+
+.player-name,
+.instance-name {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--color);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 200px;
+}
+
+.player-type {
+    font-size: 12px;
+    color: var(--text-faint);
+    white-space: nowrap;
+}
+
+.instance-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+}
+
+.dock-divider {
+    flex: none;
+    width: 1px;
+    height: 44px;
+    background: var(--border);
+}
+
+.instance-select {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    border: none;
+    border-radius: var(--radius-m);
+    background: transparent;
+    color: var(--color);
+    text-align: left;
+    cursor: pointer;
+    min-width: 0;
+    transition: background .2s ease;
+}
+
+.instance-select.single {
+    cursor: default;
+}
+
+.instance-select.single:hover {
+    background: transparent;
+}
+
+.instance-select.single .instance-chevron {
+    display: none;
+}
+
+.instance-thumb {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    object-fit: cover;
+    pointer-events: none;
+}
+
+.instance-chevron {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+.dock-spacer {
+    flex: 1;
 }
 
 .play-elements {
     display: flex;
+    flex-direction: column;
+    align-items: flex-end;
     justify-content: center;
-    align-items: center;
+    min-width: 210px;
 }
 
-/*.play-instance {*/
-/*    display: flex;*/
-/*    justify-content: space-between;*/
-/*    align-items: center;*/
-/*    position: relative;*/
-/*    border: solid 3px var(--element-color);*/
-/*    border-radius: 15px;*/
-/*    height: 3.2rem;*/
-/*    padding-right: 1.9rem;*/
-/*}*/
-
-
-/*.play-btn {*/
-/*    border: none;*/
-/*    border-radius: 10px;*/
-/*    background: none;*/
-/*    color: var(--color);*/
-/*    font-size: 2rem;*/
-/*    font-weight: bolder;*/
-/*    padding: 0 1.5rem;*/
-/*    pointer-events: none;*/
-/*}*/
-
-
-
-/*.instance-select {*/
-/*    display: flex;*/
-/*    align-items: center;*/
-/*    position: absolute;*/
-/*    right: -3;*/
-/*    top: -2;*/
-/*    color: var(--element-color);*/
-/*    font-size: 1rem;*/
-/*    height: calc(100% - 1px);*/
-/*    border: solid 3px var(--element-color);*/
-/*    text-align: center;*/
-/*    border-radius: 15px;*/
-/*    padding: 0 0.5rem;*/
-/*    cursor: pointer;*/
-/*}*/
-
-@property --angle {
-    syntax: '<angle>';
-    initial-value: 0deg;
-    inherits: false;
-}
-
-/* Le conteneur principal avec l'effet snake */
-.play-instance {
+.dock-status {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    position: relative;
-    height: 3.2rem;
-    border-radius: 15px;
-
-    /* On crée une bordure transparente de 3px qui servira de "rail" au serpent */
-    border: 3px solid transparent;
-
-    /* L'astuce des doubles fonds (Background Clip) :
-       - Le 1er (padding-box) est le fond uni qui cache l'intérieur (prend en compte ton mode sombre/clair).
-       - Le 2ème (border-box) est le dégradé visible uniquement sous la bordure. */
-    background:
-            linear-gradient(var(--background), var(--background)) padding-box,
-            repeating-conic-gradient(
-                    from var(--angle),
-                    transparent 0%,
-                    transparent 15%, /* Crée un petit espace vide entre la tête du 1er et la queue du 2ème */
-                    color-mix(in srgb, var(--element-color) 40%, transparent) 35%,
-                    var(--element-color) 48%,
-                    #ffffff 50% /* La tête du serpent s'arrête exactement à la moitié du cercle (180°) */
-            ) border-box;
-
-    /* Animation du serpent */
-    animation: spin-snake 2.5s linear infinite;
-
-    /* Effet de lueur externe (Neon Glow) adaptatif */
-    box-shadow: 0 0 15px color-mix(in srgb, var(--element-color) 40%, transparent);
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
 }
 
-/* Animation fluide de 0 à 360 degrés */
-@keyframes spin-snake {
-    to {
-        --angle: 360deg;
-    }
-}
-
-/* Le texte du bouton */
-.play-btn {
-    border: none;
-    border-radius: 10px;
-    background: none;
-    color: var(--color);
-    font-size: 2rem;
-    font-weight: bolder;
-    padding: 0 1.5rem;
-    pointer-events: none;
-
-    /* Optionnel : Légère lueur sur le texte pour renforcer le côté néon */
-    text-shadow: 0 0 8px color-mix(in srgb, var(--element-color) 40%, transparent);
-}
-
-/* La section droite avec la flèche */
-.instance-select {
+.dock-status-title {
     display: flex;
     align-items: center;
-    justify-content: center;
-    height: 100%;
-    padding: 0 1rem;
-    color: var(--element-color);
-    font-size: 1rem;
-    cursor: pointer;
-
-    /* Ligne de séparation verticale */
-    border-left: solid 3px var(--element-color);
+    gap: 7px;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--online-text);
 }
 
+.light .dock-status-title {
+    color: #1f7a45;
+}
 
-.instance-select:before {
-    transform: rotate(270deg);
-    pointer-events: none;
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--online);
+    box-shadow: 0 0 10px var(--online);
+    animation: home-blink 1.8s ease-in-out infinite;
+}
+
+.dock-status.offline .dock-status-title {
+    color: var(--offline);
+}
+
+.dock-status.offline .status-dot {
+    background: var(--offline);
+    box-shadow: 0 0 10px var(--offline);
+    animation: none;
+}
+
+.server-status-text {
+    font-size: 12.5px;
+    color: var(--text-faint);
+    white-space: nowrap;
 }
 
 .info-starting-game {
     display: none;
-    text-align: center;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+}
+
+.info-starting-game-text {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--color);
+}
+
+.info-starting-game-sub {
+    font-size: 12.5px;
+    color: var(--text-faint);
 }
 
 .progress-bar {
-    appearance: none;
-    height: 10px;
-    margin: 0.5rem 0;
+    display: none !important;
 }
 
-.progress-bar::-webkit-progress-bar {
-    background-color: var(--background);
-    border: solid 1px var(--element-color);
-    border-radius: 10px;
+.play-dock.launching .dock-status {
+    display: none;
 }
 
-.progress-bar::-webkit-progress-value {
-    background-color: var(--element-color);
-    border-radius: 10px;
+.play-dock.launching .info-starting-game {
+    display: flex;
 }
 
-.settings-btn {
-    width: 3rem;
-    height: 3rem;
-    font-size: 3rem;
-    color: var(--element-color);
-    margin: 0 1.5rem;
+/* Bouton Jouer */
+
+.play-instance {
+    flex: none;
 }
+
+.play-btn {
+    width: 220px;
+    height: 64px;
+    border: none;
+    border-radius: 16px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    animation: home-pulse 2.4s ease-in-out infinite;
+    transition: background .2s ease, transform .15s ease;
+}
+
+.play-btn:hover {
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+}
+
+.play-icon {
+    width: 20px;
+    height: 20px;
+    pointer-events: none;
+}
+
+.play-label {
+    pointer-events: none;
+}
+
+.play-dock.launching .play-btn {
+    cursor: progress;
+    animation: none;
+    background: var(--accent-soft);
+    color: var(--color);
+    box-shadow: inset 0 0 0 1px var(--accent-line);
+    transform: none;
+}
+
+.play-dock.launching .play-icon {
+    display: none;
+}
+
+/*******************************************************************************
+ * Choix d'instance                                                            *
+ ******************************************************************************/
 
 .instance-popup {
     position: absolute;
     display: none;
-    width: 100%;
-    height: 100%;
-    background: #000000b3;
+    inset: 0;
     z-index: 10;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
 }
 
 .instances-tab {
-    position: relative;
-    background: var(--background);
-    border-radius: 10px;
-    padding: 1rem 3rem;
+    position: absolute;
+    left: 340px;
+    bottom: 126px;
+    width: 300px;
+    box-sizing: border-box;
+    padding: 10px;
+    border-radius: var(--radius-l);
+    background: var(--surface-strong);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 24px 60px var(--shadow);
+    animation: home-pop .18s ease-out;
+}
+
+.instances-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 4px 8px 8px;
+}
+
+.instances-head p {
+    margin: 0;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--text-faint);
 }
 
 .close-popup {
-    position: absolute;
     display: flex;
-    top: 10px;
-    right: 10px;
-    background: var(--shadow);
-    height: 30px;
-    width: 30px;
-    border-radius: 10px;
     align-items: center;
     justify-content: center;
-}
-
-.instances-tab p {
-    margin-top: 1.5rem;
-    font-size: 2rem;
-}
-
-.instance-elements {
-    background: var(--background-element);
-    text-align: center;
-    border-radius: 10px;
-    margin: 0.5rem 0;
-    font-size: 1.5rem;
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-muted);
     cursor: pointer;
 }
 
+.close-popup svg {
+    width: 16px;
+    height: 16px;
+    pointer-events: none;
+}
+
+.close-popup:hover {
+    background: var(--hover);
+    color: var(--color);
+}
+
+.instances-List {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 300px;
+    overflow: auto;
+}
+
+.instance-elements {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--color);
+    font-size: 14px;
+    font-weight: 800;
+    text-align: left;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease;
+}
+
 .instance-elements:hover {
-    background: var(--element-color);
+    background: var(--hover);
 }
 
 .active-instance {
-    background: var(--element-color);
+    background: var(--accent-soft);
+    border-color: var(--accent-line);
+}
+
+/*******************************************************************************
+ * Animations et petites fenêtres                                              *
+ ******************************************************************************/
+
+@keyframes home-blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .35; }
+}
+
+@keyframes home-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 111, 174, .5), 0 14px 34px var(--accent-glow); }
+    50% { box-shadow: 0 0 0 12px rgba(255, 111, 174, 0), 0 14px 34px var(--accent-glow); }
+}
+
+@keyframes home-pop {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .play-btn,
+    .status-dot,
+    .chip-dot,
+    .hero-players-dot {
+        animation: none;
+    }
+}
+
+@media (max-width: 1180px) {
+    .player-type {
+        display: none;
+    }
+
+    .player-name,
+    .instance-name {
+        max-width: 140px;
+    }
+}
+
+@media (max-width: 1100px) {
+    .dock-status {
+        display: none;
+    }
+
+    .play-elements {
+        min-width: 0;
+    }
+
+    .play-btn {
+        width: 190px;
+    }
+
+    .new-tab {
+        width: 280px;
+    }
+
+    .home-hero {
+        width: min(480px, calc(100% - 128px - 320px));
+    }
+}
+
+@media (max-height: 640px) {
+    .hero-text {
+        font-size: 16px;
+    }
+
+    .home-hero {
+        gap: 14px;
+    }
 }

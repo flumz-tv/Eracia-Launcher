@@ -2,15 +2,25 @@
     <head>
         <meta charset="UTF-8">
         <meta http-equiv="Content-Security-Policy" content="script-src 'self';">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Manrope:wght@500;600;700;800&display=swap">
         <link rel="stylesheet" href="assets/css/index.css">
     </head>
     <body>
+        <div class="splash-bg" aria-hidden="true"></div>
         <div id="splash" style="display:none">
-            <img class="splash" src="assets/images/icon.png" />
-            <p class="splash-message"></p>
+            <div class="splash-ring" aria-hidden="true"></div>
+            <img class="splash" src="assets/images/icon.png" alt="Eracia" />
+            <div class="splash-brand">
+                <span class="splash-name" data-ui="splash.nom">Eracia</span>
+                <span class="splash-season" data-ui="splash.badge">Saison 3</span>
+            </div>
             <p class="splash-author"><span class="author"></span></p>
-            <p class="message">Recherche de mise à jour...</p>
+            <p class="splash-message"></p>
+            <p class="message">Recherche de mise à jour…</p>
             <progress value="0" max="0" class="progress"></progress>
+            <p class="splash-version"></p>
         </div>
         <script src="assets/js/index.js" type="module"></script>
     </body>
