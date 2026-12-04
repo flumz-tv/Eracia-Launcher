@@ -10,7 +10,7 @@ import Settings from './panels/settings.js';
 const require = window.require;
 
 // import modules
-import { logger, config, changePanel, database, popup, setBackground, accountSelect, addAccount, pkg, setTexts, applyTexts, t } from './utils.js';
+import { logger, config, changePanel, database, popup, setBackground, accountSelect, addAccount, pkg, setTexts, applyTexts, t, applyTheme } from './utils.js';
 const { AZauth, Microsoft, Mojang } = require('minecraft-java-core');
 
 // libs
@@ -23,9 +23,10 @@ class Launcher {
         this.initLog();
         console.log('Initializing Launcher...');
         this.shortcut()
+        let textsLoading = config.getTexts();
+        applyTheme(await config.getTheme(), config.getThemeUrl());
         await setBackground()
         this.initFrame();
-        let textsLoading = config.getTexts();
         this.config = await config.GetConfig().then(res => res).catch(err => err);
         setTexts(await textsLoading);
         applyTexts(document);

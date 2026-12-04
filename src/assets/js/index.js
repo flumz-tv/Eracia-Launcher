@@ -8,7 +8,7 @@ const require = window.require;
 const { ipcRenderer } = require('electron');
 const pkg = require('../package.json');
 const os = require('os');
-import { config, database, setTexts, applyTexts, t, list } from './utils.js';
+import { config, database, setTexts, applyTexts, t, list, applyTheme, randomBackground } from './utils.js';
 const nodeFetch = require("node-fetch");
 
 function escapeHtml(value) {
@@ -40,9 +40,19 @@ class Splash {
         this.message = document.querySelector(".message");
         this.progress = document.querySelector(".progress");
         document.addEventListener('DOMContentLoaded', async () => {
-            // Textes du serveur web (2,5 s max, sinon textes par défaut)
-            setTexts(await Promise.race([config.getTexts(), sleep(2500).then(() => ({}))]));
+            // Textes et apparence du serveur web (2,5 s max, sinon valeurs par défaut)
+            let [remoteTexts, remoteTheme] = await Promise.all([
+                Promise.race([config.getTexts(), sleep(2500).then(() => ({}))]),
+                Promise.race([config.getTheme(), sleep(2500).then(() => ({}))])
+            ]);
+            setTexts(remoteTexts);
             applyTexts(document);
+            applyTheme(remoteTheme, config.getThemeUrl());
+            let background = randomBackground();
+            if (background) {
+                document.querySelector('.splash-bg').style.backgroundImage =
+                    `linear-gradient(180deg, rgba(var(--scrim), .55) 0%, rgba(var(--scrim), .82) 45%, rgba(var(--scrim), .97) 72%), url("${background}")`;
+            }
             let databaseLauncher = new database();
             let configClient = await databaseLauncher.readData('configClient');
             let theme = configClient?.launcher_config?.theme || "auto"

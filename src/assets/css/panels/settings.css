@@ -11,12 +11,8 @@
 .settings-backdrop {
     position: absolute;
     inset: 0;
-    background: rgba(var(--scrim), .8);
+    background: var(--backdrop);
     backdrop-filter: blur(22px) saturate(1.2);
-}
-
-.light .settings-backdrop {
-    background: rgba(246, 241, 247, .82);
 }
 
 .settings-main {
@@ -263,7 +259,7 @@
 }
 
 .delete-profile:hover {
-    background: rgba(255, 93, 115, .16);
+    background: rgba(var(--offline-rgb), .16);
     color: var(--offline);
 }
 

@@ -452,10 +452,6 @@
     color: var(--online-text);
 }
 
-.light .dock-status-title {
-    color: #1f7a45;
-}
-
 .status-dot {
     width: 8px;
     height: 8px;
@@ -675,8 +671,8 @@
 }
 
 @keyframes home-pulse {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 111, 174, .5), 0 14px 34px var(--accent-glow); }
-    50% { box-shadow: 0 0 0 12px rgba(255, 111, 174, 0), 0 14px 34px var(--accent-glow); }
+    0%, 100% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb), .5), 0 14px 34px var(--accent-glow); }
+    50% { box-shadow: 0 0 0 12px rgba(var(--accent-rgb), 0), 0 14px 34px var(--accent-glow); }
 }
 
 @keyframes home-pop {

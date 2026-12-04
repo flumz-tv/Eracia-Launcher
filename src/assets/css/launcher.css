@@ -243,9 +243,9 @@ input::-webkit-inner-spin-button {
 }
 
 .chip-rose {
-    background: rgba(255, 111, 174, .16);
-    border-color: rgba(255, 111, 174, .55);
-    color: #ffc2dc;
+    background: rgba(var(--accent-rgb), .16);
+    border-color: rgba(var(--accent-rgb), .55);
+    color: var(--accent-on-image);
 }
 
 .chip-rose .chip-dot {
@@ -253,9 +253,9 @@ input::-webkit-inner-spin-button {
 }
 
 .chip-vert {
-    background: rgba(74, 222, 128, .14);
-    border-color: rgba(74, 222, 128, .5);
-    color: #a6f0c2;
+    background: rgba(var(--online-rgb), .14);
+    border-color: rgba(var(--online-rgb), .5);
+    color: var(--online-on-image);
 }
 
 .chip-vert .chip-dot {

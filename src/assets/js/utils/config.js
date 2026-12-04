@@ -13,6 +13,7 @@ let url = pkg.user ? `${pkg.url}/${pkg.user}` : pkg.url
 let config = `${url}/launcher/config-launcher/config.json`;
 let news = `${url}/launcher/news-launcher/news.json`;
 let texts = `${url}/launcher/texts-launcher/texts.json`;
+let theme = `${url}/launcher/theme-launcher/theme.json`;
 
 class Config {
     GetConfig() {
@@ -35,6 +36,21 @@ class Config {
             console.warn(`[Textes] ${texts} illisible, textes par défaut utilisés :`, error?.message || error);
             return {};
         });
+    }
+
+    // Apparence (couleurs, fonds d'écran) : en cas d'absence ou d'erreur, le launcher garde son apparence.
+    getTheme() {
+        return nodeFetch(`${theme}?t=${Date.now()}`, { timeout: 3000 }).then(async res => {
+            if (res.status !== 200) return {};
+            return await res.json();
+        }).catch(error => {
+            console.warn(`[Thème] ${theme} illisible, apparence par défaut utilisée :`, error?.message || error);
+            return {};
+        });
+    }
+
+    getThemeUrl() {
+        return theme;
     }
 
     // Adresse de base des actualités, pour les images en chemin relatif (ex. "images/saison3.jpg")

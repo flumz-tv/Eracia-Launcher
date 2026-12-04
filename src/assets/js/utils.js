@@ -17,6 +17,7 @@ import popup from './utils/popup.js';
 import { skin2D } from './utils/skin.js';
 import slider from './utils/slider.js';
 import { setTexts, getText, t, th, list, applyTexts, safeUrl } from './utils/texts.js';
+import { applyTheme, randomBackground } from './utils/theme.js';
 
 function escapeHtml(value) {
     return String(value ?? '').replace(/[&<>"']/g, (char) => ({
@@ -42,6 +43,9 @@ async function setBackground(theme) {
         let backgrounds = fs.readdirSync(`${__dirname}/assets/images/background/easterEgg`);
         let Background = backgrounds[Math.floor(Math.random() * backgrounds.length)];
         background = `url(./assets/images/background/easterEgg/${Background})`;
+    } else if (randomBackground()) {
+        // Fonds d'écran choisis dans theme.json (serveur web)
+        background = `url("${randomBackground()}")`;
     } else if (fs.existsSync(`${__dirname}/assets/images/background/${theme ? 'dark' : 'light'}`)) {
         let backgrounds = fs.readdirSync(`${__dirname}/assets/images/background/${theme ? 'dark' : 'light'}`);
         let Background = backgrounds[Math.floor(Math.random() * backgrounds.length)];
@@ -187,5 +191,7 @@ export {
     th,
     list,
     applyTexts,
-    safeUrl
+    safeUrl,
+    applyTheme,
+    randomBackground
 }

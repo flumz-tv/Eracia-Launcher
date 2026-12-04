@@ -13,6 +13,10 @@
     --accent-soft: rgba(255, 111, 174, 0.16);
     --accent-line: rgba(255, 111, 174, 0.6);
     --accent-glow: rgba(255, 111, 174, 0.35);
+    --accent-rgb: 255, 111, 174;
+    --accent-tint: #ffe3f0;
+    /* Accent lisible sur une capture d'écran (toujours sur un voile sombre) */
+    --accent-on-image: #ffc2dc;
 
     --gold: #ffd685;
     --gold-dot: #ffc861;
@@ -20,8 +24,10 @@
     --gold-line: rgba(255, 200, 97, 0.42);
 
     --online: #4ade80;
-    --online-text: #7ee2a0;
+    --online-rgb: 74, 222, 128;
+    --online-on-image: #a6f0c2;
     --offline: #ff5d73;
+    --offline-rgb: 255, 93, 115;
 
     --font-display: 'Cinzel', 'Poppins', Georgia, serif;
     --font-body: 'Manrope', 'Poppins', 'Segoe UI', system-ui, sans-serif;
@@ -46,7 +52,9 @@
     --text-muted: #c9bdcf;
     --text-faint: #a99cb0;
     --accent-text: #ff9cc9;
+    --online-text: #7ee2a0;
     --background: #0f0a13;
+    --backdrop: rgba(15, 10, 19, 0.8);
     --surface: rgba(18, 12, 22, 0.84);
     --surface-strong: rgba(22, 15, 27, 0.97);
     --surface-soft: rgba(255, 255, 255, 0.05);
@@ -64,7 +72,9 @@
     --text-muted: #5a4d60;
     --text-faint: #6f6275;
     --accent-text: #b3125a;
+    --online-text: #1f7a45;
     --background: #f6f1f7;
+    --backdrop: rgba(246, 241, 247, 0.82);
     --surface: rgba(250, 246, 251, 0.9);
     --surface-strong: rgba(252, 249, 252, 0.98);
     --surface-soft: rgba(28, 19, 32, 0.05);

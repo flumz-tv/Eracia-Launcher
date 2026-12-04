@@ -10,7 +10,7 @@ body {
     width: 400px;
     height: 500px;
     overflow: hidden;
-    background-color: #0f0a13;
+    background-color: rgb(var(--scrim));
     color: #f6eef7;
     font-family: var(--font-body);
     user-select: none;
@@ -27,7 +27,7 @@ img {
     position: fixed;
     inset: 0;
     background:
-        linear-gradient(180deg, rgba(15, 10, 19, .55) 0%, rgba(15, 10, 19, .82) 45%, rgba(15, 10, 19, .97) 72%),
+        linear-gradient(180deg, rgba(var(--scrim), .55) 0%, rgba(var(--scrim), .82) 45%, rgba(var(--scrim), .97) 72%),
         url('../images/background/dark/2026-04-24_15.54.17.png') center 60% / cover no-repeat;
 }
 
@@ -47,7 +47,7 @@ img {
     height: 108px;
     border-radius: 28px;
     transform: translateX(-50%);
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, .18), 0 14px 44px rgba(255, 111, 174, .45);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .18), 0 14px 44px rgba(var(--accent-rgb), .45);
     transition: opacity .3s, top 1.2s cubic-bezier(.2, .8, .2, 1);
     opacity: 0;
 }
@@ -69,7 +69,7 @@ img {
     margin-left: -66px;
     box-sizing: border-box;
     border-radius: 50%;
-    border: 2px dashed rgba(255, 111, 174, .6);
+    border: 2px dashed rgba(var(--accent-rgb), .6);
     opacity: 0;
     animation: splash-fade .8s ease 1.4s forwards, splash-spin 6s linear infinite;
 }
@@ -100,7 +100,7 @@ img {
     font-weight: 800;
     letter-spacing: .18em;
     text-transform: uppercase;
-    color: #ffc2dc;
+    color: var(--accent-on-image);
 }
 
 /* Astuce */
